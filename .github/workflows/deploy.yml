@@ -1,5 +1,9 @@
 name: Deploy
 
+# Static site (V2). The pages are generated locally by _scripts/build_v2.py and committed.
+# Pull requests: assemble the site and upload it as a "site-preview" artifact.
+# Pushes to master/main: assemble the site and publish it to the gh-pages branch (the GitHub Pages source).
+
 on:
   push:
     branches:
@@ -10,42 +14,37 @@ on:
       - master
       - main
 
+permissions:
+  contents: write   # needed to push the built site to gh-pages
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
-    - name: Setup Ruby
-      uses: ruby/setup-ruby@v1
+      uses: actions/checkout@v4
+
+    - name: Assemble site
+      run: bash _scripts/assemble_site.sh public
+
+    - name: Upload preview artifact
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v4
       with:
-        ruby-version: '3.0.2'
-    - name: Enable bundler cache
-      uses: actions/cache@v2
-      with:
-        path: vendor/bundle
-        key: ${{ runner.os }}-gems-${{ hashFiles('**/Gemfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-gems-
-    - name: Install deps
+        name: site-preview
+        path: public
+        include-hidden-files: true
+        retention-days: 14
+
+    - name: Publish to gh-pages
+      if: github.event_name == 'push'
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        gem install bundler
-        bundle config path vendor/bundle
-        bundle install --jobs 4 --retry 3
-        npm install -g mermaid.cli
-    - name: Setup deploy options
-      id: setup
-      run: |
-        git config --global user.name "GitHub Action"
-        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        if [[ ${GITHUB_REF} = refs/pull/*/merge ]]; then # pull request
-          echo "::set-output name=SRC_BRANCH::${GITHUB_HEAD_REF}"
-          echo "::set-output name=NO_PUSH::--no-push"
-        elif [[ ${GITHUB_REF} = refs/heads/* ]]; then # branch, e.g. master, source etc
-          echo "::set-output name=SRC_BRANCH::${GITHUB_REF#refs/heads/}"
-        fi
-        echo "::set-output name=DEPLOY_BRANCH::gh-pages"
-    - name: Deploy website 
-      run:  yes | bin/deploy --verbose ${{ steps.setup.outputs.NO_PUSH }}
-                    --src ${{ steps.setup.outputs.SRC_BRANCH }} 
-                    --deploy ${{ steps.setup.outputs.DEPLOY_BRANCH }} 
+        cd public
+        git init -q -b gh-pages
+        git config user.name "GitHub Action"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -A
+        git commit -q -m "Deploy ${GITHUB_SHA::7} [ci skip]"
+        git push -f -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

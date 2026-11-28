@@ -1,0 +1,55 @@
+---
+layout: page
+permalink: /cv/
+title: cv
+description: Experience, education, talks and honors.
+nav: true
+---
+{% assign cv = site.data.portfolio %}
+
+<div class="cv">
+
+  <p class="cv-download">
+    <a class="btn btn-sm z-depth-0" href="{{ site.cv_pdf | relative_url }}" role="button"><i class="fas fa-file-pdf" aria-hidden="true"></i> Download CV (PDF)</a>
+  </p>
+
+  <h2 class="cv-section">experience</h2>
+  {% for job in cv.experience %}
+  <div class="cv-entry row">
+    <div class="col-sm-3 cv-dates">{{ job.start }} – {{ job.end }}</div>
+    <div class="col-sm-9">
+      <div class="cv-title">{{ job.role | escape }}, {{ job.org | escape }}</div>
+      <div class="cv-sub">{% if job.team %}{{ job.team | escape }} · {% endif %}{{ job.location | escape }}</div>
+      <ul class="cv-bullets">
+        {% for b in job.bullets %}<li>{{ b | escape }}</li>{% endfor %}
+      </ul>
+      {% if job.links.size > 0 %}
+      <div class="cv-links">
+        {% for l in job.links %}<a href="{{ l.url }}">{{ l.label | escape }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <h2 class="cv-section">education</h2>
+  {% for e in cv.education %}
+  <div class="cv-entry row">
+    <div class="col-sm-3 cv-dates">{{ e.years }}</div>
+    <div class="col-sm-9">
+      <div class="cv-title">{{ e.degree | escape }}, {% if e.url %}<a href="{{ e.url }}">{{ e.school | escape }}</a>{% else %}{{ e.school | escape }}{% endif %}</div>
+      <div class="cv-sub">{{ e.location | escape }}</div>
+      <p class="cv-detail">{{ e.detail | escape }}</p>
+    </div>
+  </div>
+  {% endfor %}
+
+  <h2 class="cv-section">talks &amp; honors</h2>
+  {% for t in cv.talks_honors %}
+  <div class="cv-entry cv-entry-compact row">
+    <div class="col-sm-3 cv-dates">{{ t.year }}</div>
+    <div class="col-sm-9">{% if t.url %}<a href="{{ t.url }}">{{ t.text | escape }}</a>{% else %}{{ t.text | escape }}{% endif %}</div>
+  </div>
+  {% endfor %}
+
+</div>

@@ -1,0 +1,52 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+      - main
+
+permissions:
+  contents: write   # bin/deploy pushes the built site to gh-pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0   # bin/deploy switches branches
+    - name: Install ImageMagick headers (jekyll-responsive-image / rmagick)
+      run: sudo apt-get update && sudo apt-get install -y libmagickwand-dev
+    - name: Setup Ruby (with bundler cache)
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1'
+        bundler-cache: true
+    - name: Install mermaid CLI (jekyll-diagrams)
+      run: npm install -g mermaid.cli
+
+    # Pull requests: build only, and upload the built site so it can be previewed.
+    - name: Build preview
+      if: github.event_name == 'pull_request'
+      run: bundle exec jekyll build --trace -d "$RUNNER_TEMP/site"
+    - name: Upload preview artifact
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: site-preview
+        path: ${{ runner.temp }}/site
+        retention-days: 14
+
+    # Pushes to master/main: build and publish to gh-pages.
+    - name: Deploy website
+      if: github.event_name == 'push'
+      run: |
+        git config --global user.name "GitHub Action"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        yes | bin/deploy --verbose --src "${GITHUB_REF#refs/heads/}" --deploy gh-pages
