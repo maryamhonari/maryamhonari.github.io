@@ -15,6 +15,7 @@ Usage (from anywhere):
 import argparse
 import hashlib
 import html
+import re
 import json
 import sys
 from pathlib import Path
@@ -38,6 +39,11 @@ NAV = [
 
 # Name variants to bold in author lists (longest first).
 SELF_NAMES = ["Maryam Honari-Jahromi", "Maryam Honari"]
+
+
+def md_bold(html_text):
+    """Turn **text** (already HTML-escaped) into <strong>text</strong>."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html_text)
 
 
 def esc(value):
@@ -153,7 +159,7 @@ def render_hero(profile, competencies):
     <p class="eyebrow">{esc(profile.get("title"))}</p>
     <h1 id="hero-name">{esc(profile["name"])}</h1>
     <p class="tagline">{esc(profile.get("tagline"))}</p>
-    <p class="summary">{esc(profile.get("summary"))}</p>
+    <p class="summary">{md_bold(esc(profile.get("summary")))}</p>
     <div class="actions">{"".join(buttons)}</div>
     <ul class="hero-facts">
       <li>{icon("pin")}<span>{esc(profile.get("location"))}</span></li>
@@ -477,7 +483,7 @@ def render_home(data):
         ]
     )
     title = f'{profile["name"]} | {profile.get("title", "")}'
-    desc = profile.get("tagline") or profile.get("summary", "")
+    desc = profile.get("tagline") or profile.get("summary", "").replace("**", "")
     return page_shell(data, "home", title, desc, f"{SITE_URL}/v2/", main_html, "style.css")
 
 
@@ -624,6 +630,7 @@ ul, ol { margin: 0; padding: 0; }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 4.25rem); font-weight: 700; letter-spacing: -0.035em; }
 .tagline { font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.45; color: var(--text); margin-top: 1.1rem; max-width: 38ch; letter-spacing: -0.01em; }
 .summary { color: var(--muted); margin-top: 1rem; max-width: 62ch; }
+.summary strong { color: var(--text); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.75rem; }
 .hero-facts { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.25rem; color: var(--faint); font-size: .9rem; }
 .hero-facts li { display: inline-flex; align-items: center; gap: .45rem; }

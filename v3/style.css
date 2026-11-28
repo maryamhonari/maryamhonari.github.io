@@ -76,6 +76,7 @@ code{font-family:var(--mono)}
 .display span{display:block}
 .oneliner{font-family:var(--display);font-size:clamp(1.15rem,2.1vw,1.6rem);font-weight:500;color:var(--text);margin-bottom:1.1rem}
 .lead{color:var(--muted);font-size:1.05rem;max-width:62ch}
+.lead strong{color:var(--text);font-weight:600}
 .hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;margin-top:1.8rem}
 .socials{display:flex;gap:1rem;margin-left:.4rem}
 .stats{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2.2rem}

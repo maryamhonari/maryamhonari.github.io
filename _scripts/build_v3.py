@@ -23,6 +23,11 @@ DEFAULT_OUT = os.path.join(REPO, "v3")
 SITE_URL = "https://maryamhonari.github.io"
 
 
+def md_bold(html_text):
+    """Turn **text** (already HTML-escaped) into <strong>text</strong>."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html_text)
+
+
 def e(value):
     """HTML-escape any value (text and attribute safe)."""
     return html.escape("" if value is None else str(value), quote=True)
@@ -70,7 +75,7 @@ def one_liner(profile):
 
 
 def stats(data):
-    summary = data["profile"].get("summary") or ""
+    summary = (data["profile"].get("summary") or "").replace("**", "")
     out = []
     m = re.search(r"(\d+\+?)\s+years", summary)
     if m:
@@ -150,7 +155,7 @@ def render_hero(data):
       <p class="kicker"><span class="dot" aria-hidden="true"></span>{e(kicker)}</p>
       <h1 class="display"><span>{e(first)}</span> <span class="grad">{e(last)}</span></h1>
       <p class="oneliner">{e(one_liner(p))}</p>
-      <p class="lead">{e(p.get("summary"))}</p>
+      <p class="lead">{md_bold(e(p.get("summary")))}</p>
       <div class="hero__cta">
         <a class="btn btn--grad" href="#work">Featured work</a>
         <a class="btn" href="{e(href(p.get("cv_pdf", "")))}">Download CV</a>
@@ -579,6 +584,7 @@ code{font-family:var(--mono)}
 .display span{display:block}
 .oneliner{font-family:var(--display);font-size:clamp(1.15rem,2.1vw,1.6rem);font-weight:500;color:var(--text);margin-bottom:1.1rem}
 .lead{color:var(--muted);font-size:1.05rem;max-width:62ch}
+.lead strong{color:var(--text);font-weight:600}
 .hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;margin-top:1.8rem}
 .socials{display:flex;gap:1rem;margin-left:.4rem}
 .stats{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2.2rem}
