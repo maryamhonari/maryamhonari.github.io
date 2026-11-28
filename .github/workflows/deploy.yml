@@ -1,5 +1,9 @@
 name: Deploy
 
+# Static site (V2). The pages are generated locally by _scripts/build_v2.py and committed.
+# Pull requests: assemble the site and upload it as a "site-preview" artifact.
+# Pushes to master/main: assemble the site and publish it to the gh-pages branch (the GitHub Pages source).
+
 on:
   push:
     branches:
@@ -11,7 +15,7 @@ on:
       - main
 
 permissions:
-  contents: write   # bin/deploy pushes the built site to gh-pages
+  contents: write   # needed to push the built site to gh-pages
 
 jobs:
   deploy:
@@ -19,34 +23,28 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      with:
-        fetch-depth: 0   # bin/deploy switches branches
-    - name: Install ImageMagick headers (jekyll-responsive-image / rmagick)
-      run: sudo apt-get update && sudo apt-get install -y libmagickwand-dev
-    - name: Setup Ruby (with bundler cache)
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1'
-        bundler-cache: true
-    - name: Install mermaid CLI (jekyll-diagrams)
-      run: npm install -g mermaid.cli
 
-    # Pull requests: build only, and upload the built site so it can be previewed.
-    - name: Build preview
-      if: github.event_name == 'pull_request'
-      run: bundle exec jekyll build --trace -d "$RUNNER_TEMP/site"
+    - name: Assemble site
+      run: bash _scripts/assemble_site.sh public
+
     - name: Upload preview artifact
       if: github.event_name == 'pull_request'
       uses: actions/upload-artifact@v4
       with:
         name: site-preview
-        path: ${{ runner.temp }}/site
+        path: public
+        include-hidden-files: true
         retention-days: 14
 
-    # Pushes to master/main: build and publish to gh-pages.
-    - name: Deploy website
+    - name: Publish to gh-pages
       if: github.event_name == 'push'
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        git config --global user.name "GitHub Action"
-        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        yes | bin/deploy --verbose --src "${GITHUB_REF#refs/heads/}" --deploy gh-pages
+        cd public
+        git init -q -b gh-pages
+        git config user.name "GitHub Action"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -A
+        git commit -q -m "Deploy ${GITHUB_SHA::7} [ci skip]"
+        git push -f -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

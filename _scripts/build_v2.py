@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Build the V2 "Modern" portfolio from _data/portfolio.json.
+"""Build the portfolio site (the V2 "Modern" design) from _data/portfolio.json.
 
-Stdlib only. Writes v2/index.html (home), v2/projects/index.html (all projects
-with category filters) and v2/style.css (shared). No Jekyll front matter, so
-Jekyll copies them verbatim. All asset paths are relative ("../assets/..." from
-v2/, "../../assets/..." from v2/projects/), so the pages work at
-https://maryamhonari.github.io/v2/ and under `python3 -m http.server` run from
-the repo root.
+Stdlib only. By default writes into the repo root, which GitHub Pages serves:
+
+    index.html               home page
+    projects/index.html      all projects, with category filters
+    404.html                 not-found page (root-absolute paths; served at any depth)
+    publications/index.html  redirect stub for the old al-folio URL -> /#publications
+    cv/index.html            redirect stub for the old al-folio URL -> /#experience
+    assets/css/style.css     shared stylesheet (linked with a ?v=<hash> cache-buster)
+
+No Jekyll front matter, so Jekyll (if it runs) copies the files verbatim. Asset
+paths are relative ("assets/..." from the home page, "../assets/..." from
+projects/), so the pages also work under `python3 -m http.server` run from the
+repo root. Content edits only need a change to the JSON and a rebuild.
 
 Usage (from anywhere):
     python3 -I _scripts/build_v2.py [path/to/portfolio.json] [--out DIR]
@@ -50,10 +57,20 @@ def esc(value):
     return html.escape("" if value is None else str(value), quote=True)
 
 
-# Relative path from the page being rendered to the repo root. render_home() /
-# render_projects_page() set it before rendering ("../" for v2/, "../../" for
-# v2/projects/).
-ROOT = "../"
+# Path from the page being rendered to the site root. Each render_* page function
+# sets it first: "" for the home page, "../" for projects/, "/" for 404.html.
+ROOT = ""
+
+# Shared stylesheet location (relative to the site root).
+CSS_PATH = "assets/css/style.css"
+
+FAVICON = (
+    "data:image/svg+xml,"
+    "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+    "%3Crect width='64' height='64' rx='14' fill='%234338ca'/%3E"
+    "%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Arial,sans-serif' "
+    "font-size='28' font-weight='700' fill='%23fff' letter-spacing='-1'%3EMH%3C/text%3E%3C/svg%3E"
+)
 
 
 
@@ -143,13 +160,15 @@ def meta_line(project):
 
 
 def render_nav(profile, page):
-    """page is "home" or "projects"; anchors point back to the home page from projects/."""
-    home = "" if page == "home" else "../"
-    proj_href = "projects/" if page == "home" else "./"
+    """page is "home", "projects" or "404"; anchors point back to the home page elsewhere."""
+    home, proj_href, brand_href = {
+        "home": ("", "projects/", "#top"),
+        "projects": ("../", "./", "../"),
+        "404": ("/", "/projects/", "/"),
+    }[page]
     current = ' aria-current="page"' if page == "projects" else ""
     links = f'<li><a class="nav-cta" href="{proj_href}"{current}>Projects</a></li>'
     links += "".join(f'<li><a href="{home}#{a}">{esc(t)}</a></li>' for a, t in NAV)
-    brand_href = "#top" if page == "home" else "../"
     return f"""<header class="site-nav">
   <nav class="container nav-inner" aria-label="Primary">
     <a class="brand" href="{brand_href}">{esc(profile["name"])}</a>
@@ -382,17 +401,6 @@ def render_footer(profile):
 </footer>"""
 
 
-def switcher(page):
-    v1, v2, v3 = ("../", "./", "../v3/") if page == "home" else ("../../", "../", "../../v3/")
-    cur = "page" if page == "home" else "true"
-    return f"""<!-- Review switcher: remove after review -->
-<nav id="review-switcher" aria-label="Design version switcher">
-  <a href="{v1}">V1</a>
-  <a href="{v2}" aria-current="{cur}">V2</a>
-  <a href="{v3}">V3</a>
-</nav>
-<!-- /Review switcher: remove after review -->"""
-
 HEAD_SCRIPT = (
     "document.documentElement.classList.add('js');"
     "document.addEventListener('error',function(e){var t=e.target;"
@@ -434,7 +442,12 @@ BODY_SCRIPT = """(function () {
 })();"""
 
 
-def page_shell(data, page, title, desc, canonical, main_html, css_href, script=""):
+def css_href():
+    """Stylesheet URL for the current page, with a content-hash cache-buster."""
+    return f"{ROOT}{CSS_PATH}?v={hashlib.sha1(CSS.encode('utf-8')).hexdigest()[:8]}"
+
+
+def page_shell(data, page, title, desc, canonical, main_html, script="", robots=None):
     profile = data["profile"]
     projects = data.get("projects", [])
     og_image = f"{SITE_URL}/{OG_IMAGE}"
@@ -442,6 +455,7 @@ def page_shell(data, page, title, desc, canonical, main_html, css_href, script="
     og_alt = f'Cover image for {og_proj["title"]}' if og_proj else profile["name"]
     og_type = "profile" if page == "home" else "website"
     script_html = f"<script>\n{script}\n</script>\n" if script else ""
+    robots_html = f'\n<meta name="robots" content="{robots}">' if robots else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -454,6 +468,7 @@ def page_shell(data, page, title, desc, canonical, main_html, css_href, script="
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="{esc(canonical)}">
+<link rel="icon" href="{FAVICON}" type="image/svg+xml">{robots_html}
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -463,7 +478,7 @@ def page_shell(data, page, title, desc, canonical, main_html, css_href, script="
 <meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{css_href}">
+<link rel="stylesheet" href="{esc(css_href())}">
 <script>{HEAD_SCRIPT}</script>
 </head>
 <body id="top">
@@ -473,7 +488,6 @@ def page_shell(data, page, title, desc, canonical, main_html, css_href, script="
 {main_html}
 </main>
 {render_footer(profile)}
-{switcher(page)}
 {script_html}</body>
 </html>
 """
@@ -481,7 +495,7 @@ def page_shell(data, page, title, desc, canonical, main_html, css_href, script="
 
 def render_home(data):
     global ROOT
-    ROOT = "../"
+    ROOT = ""
     profile = data["profile"]
     projects = data.get("projects", [])
     by_id = {p["id"]: p for p in projects}
@@ -497,12 +511,12 @@ def render_home(data):
     )
     title = f'{profile["name"]} | {profile.get("title", "")}'
     desc = profile.get("tagline") or profile.get("summary", "").replace("**", "")
-    return page_shell(data, "home", title, desc, f"{SITE_URL}/v2/", main_html, "style.css")
+    return page_shell(data, "home", title, desc, f"{SITE_URL}/", main_html)
 
 
 def render_projects_page(data):
     global ROOT
-    ROOT = "../../"
+    ROOT = "../"
     profile = data["profile"]
     projects = data.get("projects", [])
     title = f'Projects | {profile["name"]}'
@@ -510,11 +524,49 @@ def render_projects_page(data):
         f'All {len(projects)} projects by {profile["name"]}: industry, research and academic work '
         "in generative vision, language modeling and reinforcement learning."
     )
-    return page_shell(data, "projects", title, desc, f"{SITE_URL}/v2/projects/",
-                      render_projects(projects), "../style.css", BODY_SCRIPT)
+    return page_shell(data, "projects", title, desc, f"{SITE_URL}/projects/",
+                      render_projects(projects), BODY_SCRIPT)
 
 
-CSS = r"""/* V2 "Modern" | generated by _scripts/build_v2.py; edit there, not here. */
+def render_404(data):
+    """Not-found page. GitHub Pages serves it at any depth, so all paths are root-absolute."""
+    global ROOT
+    ROOT = "/"
+    profile = data["profile"]
+    main_html = f"""<section class="section section-first container notfound" aria-labelledby="nf-title">
+  <div class="section-head"><p class="kicker">Error 404</p>
+  <h1 id="nf-title">Page not found</h1>
+  <p class="lede">The page you were looking for doesn't exist or has moved. The site was recently redesigned, so older links may point to pages that are gone.</p></div>
+  <div class="actions"><a class="btn btn-primary" href="/">Back to home</a><a class="btn" href="/projects/">See all projects</a><a class="btn" href="/#publications">Publications</a></div>
+</section>"""
+    return page_shell(data, "404", f'Page not found | {profile["name"]}',
+                      "This page could not be found.", f"{SITE_URL}/404.html", main_html, robots="noindex")
+
+
+def render_redirect(target, label, profile):
+    """Tiny redirect stub for an old al-folio URL (meta refresh + canonical + visible link)."""
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirecting to {esc(label)} | {esc(profile["name"])}</title>
+<meta http-equiv="refresh" content="0; url={esc(target)}">
+<link rel="canonical" href="{SITE_URL}/">
+<meta name="robots" content="noindex">
+<link rel="icon" href="{FAVICON}" type="image/svg+xml">
+<link rel="stylesheet" href="{esc("/" + CSS_PATH)}">
+</head>
+<body>
+<main class="section section-first container">
+  <p class="lede">This page has moved. Redirecting to <a href="{esc(target)}">{esc(label)}</a>&hellip;</p>
+</main>
+</body>
+</html>
+"""
+
+
+CSS = r"""/* maryamhonari.github.io | generated by _scripts/build_v2.py; edit there, not here. */
 :root {
   --bg: #fafafa;
   --surface: #ffffff;
@@ -678,6 +730,7 @@ ul, ol { margin: 0; padding: 0; }
 .section-head h1 { font-size: clamp(2.2rem, 5vw, 3.25rem); font-weight: 700; letter-spacing: -0.035em; }
 .section-first { border-top: 0; padding-top: clamp(2rem, 5vw, 3.5rem); }
 .crumb { font-size: .9rem; margin-bottom: 1.25rem; }
+.notfound { min-height: calc(100vh - 3.75rem - 11rem); }
 .crumb a { text-decoration: none; font-weight: 550; }
 .crumb a:hover { text-decoration: underline; }
 .meta { color: var(--faint); font-size: .88rem; }
@@ -830,7 +883,7 @@ ul, ol { margin: 0; padding: 0; }
 .h-text { color: var(--text); }
 
 /* ---------- footer ---------- */
-.site-footer { border-top: 1px solid var(--border); padding-block: 2.5rem 5.5rem; background: var(--surface-2); }
+.site-footer { border-top: 1px solid var(--border); padding-block: 2.5rem 3rem; background: var(--surface-2); }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
 .footer-name { font-weight: 650; }
 .footer-mail { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .9rem; margin-top: .2rem; }
@@ -841,22 +894,6 @@ ul, ol { margin: 0; padding: 0; }
 }
 .social a:hover { color: var(--accent); border-color: var(--accent); }
 .updated { color: var(--faint); font-size: .85rem; width: 100%; }
-
-/* ---------- review switcher (remove after review) ---------- */
-#review-switcher {
-  position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: flex; gap: .2rem; padding: .3rem;
-  border-radius: 999px; background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--border); box-shadow: var(--shadow-hover); font-size: .8rem; font-weight: 600;
-}
-#review-switcher a { padding: .35rem .75rem; border-radius: 999px; color: var(--muted); text-decoration: none; }
-#review-switcher a:hover { color: var(--text); background: var(--surface-2); }
-#review-switcher a[aria-current] { background: var(--accent); color: var(--accent-ink); }
-@media (max-width: 640px) {
-  #review-switcher { right: .5rem; bottom: .5rem; padding: .2rem; font-size: .7rem; opacity: .6; transition: opacity .2s; }
-  #review-switcher a { padding: .25rem .5rem; }
-  #review-switcher:hover, #review-switcher:focus-within { opacity: 1; }
-}
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
@@ -890,7 +927,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 @media print {
-  .site-nav, #review-switcher, .filters, .skip-link { display: none !important; }
+  .site-nav, .filters, .skip-link { display: none !important; }
   .section { border: 0; padding-block: 1.5rem; }
   details > *:not(summary) { display: block; }
 }
@@ -901,19 +938,26 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("json_path", nargs="?", default=str(REPO / "_data" / "portfolio.json"),
                     help="portfolio JSON (default: _data/portfolio.json in the repo)")
-    ap.add_argument("--out", default=str(REPO / "v2"), help="output directory (default: v2/ in the repo)")
+    ap.add_argument("--out", default=str(REPO), help="output directory (default: the repo root)")
     args = ap.parse_args(argv)
 
     with open(args.json_path, encoding="utf-8") as fh:
         data = json.load(fh)
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "projects").mkdir(exist_ok=True)
-    (out / "index.html").write_text(render_home(data), encoding="utf-8")
-    (out / "projects" / "index.html").write_text(render_projects_page(data), encoding="utf-8")
-    (out / "style.css").write_text(CSS, encoding="utf-8")
-    for f in ("index.html", "projects/index.html", "style.css"):
-        print(f"wrote {out / f}", file=sys.stderr)
+    profile = data["profile"]
+    files = {
+        "index.html": render_home(data),
+        "projects/index.html": render_projects_page(data),
+        "404.html": render_404(data),
+        "publications/index.html": render_redirect("/#publications", "Publications", profile),
+        "cv/index.html": render_redirect("/#experience", "Experience", profile),
+        CSS_PATH: CSS,
+    }
+    for rel, text in files.items():
+        dest = out / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
+        print(f"wrote {dest}", file=sys.stderr)
     return 0
 
 

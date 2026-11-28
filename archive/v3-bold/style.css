@@ -220,12 +220,6 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
 .contact__links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2rem}
 .fineprint{margin-top:3rem;color:var(--dim);font-size:.85rem}
 
-/* ---------- review switcher (remove after review) ---------- */
-#review-switcher{position:fixed;right:1rem;bottom:1rem;z-index:90;display:flex;gap:.2rem;padding:.3rem;border-radius:999px;
-  background:rgba(17,23,39,.9);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-#review-switcher a{padding:.35rem .8rem;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.85rem}
-#review-switcher a:hover{color:var(--text)}
-#review-switcher a[aria-current]{background:var(--grad);color:#0b0f1a}
 
 /* ---------- scroll reveal (JS adds .reveal--pending only to below-the-fold items) ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -262,9 +256,6 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
   .tile__img[hidden]{display:block!important;visibility:hidden} /* keep the 16:9 slot so the gradient fallback shows */
   .tile__body,.tile--xl .tile__body{position:relative;padding:1.2rem 1.3rem 1.4rem;background:var(--card);border-top:1px solid var(--line)}
   .tile__title,.tile--xl .tile__title{font-size:1.4rem;text-shadow:none}
-  #review-switcher{right:.6rem;bottom:.6rem;padding:.2rem;opacity:.55;transition:opacity .2s}
-  #review-switcher:hover,#review-switcher:focus-within{opacity:1}
-  #review-switcher a{padding:.22rem .55rem;font-size:.72rem}
   .pgrid{grid-template-columns:1fr}
   .btn--lg{width:100%;justify-content:center}
   .section__head{grid-template-columns:1fr}
@@ -276,7 +267,7 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
   .frame img{aspect-ratio:1/1}
 }
 @media print{
-  .topnav,#review-switcher,.hero__glow,.contact__glow{display:none}
+  .topnav,.hero__glow,.contact__glow{display:none}
   .reveal--pending{opacity:1;transform:none}
   .tile__more{max-height:none!important;opacity:1!important}
 }
