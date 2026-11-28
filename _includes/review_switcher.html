@@ -22,6 +22,7 @@
   .review-switcher a:hover,
   .review-switcher a:focus { background: rgba(255, 255, 255, 0.18); color: #fff; text-decoration: none; }
   .review-switcher a[aria-current="page"] { background: #fff; color: #1c1c1d; }
+  @media (max-width: 640px) { .review-switcher { right: 8px; bottom: 8px; opacity: .6; } .review-switcher:hover, .review-switcher:focus-within { opacity: 1; } }
   @media print { .review-switcher { display: none; } }
 </style>
 <nav class="review-switcher" aria-label="Design version switcher (for review)">

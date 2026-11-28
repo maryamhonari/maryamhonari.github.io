@@ -671,9 +671,16 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
 @media (max-width:640px){
   .bento{grid-template-columns:1fr;grid-auto-rows:auto}
   .tile--xl,.tile--md,.tile--sm{grid-column:auto;grid-row:auto}
-  .tile{min-height:400px;display:flex;flex-direction:column;justify-content:flex-end}
-  .tile__body,.tile--xl .tile__body{position:relative;padding:1.3rem}
-  .tile__title,.tile--xl .tile__title{font-size:1.45rem}
+  /* Stacked tiles on phones: cover on top (16:9), text on an opaque dark panel below. */
+  .tile{display:block;min-height:0}
+  .tile::after{display:none}
+  .tile__img{position:relative;inset:auto;height:auto;aspect-ratio:16/9;z-index:auto}
+  .tile__img[hidden]{display:block!important;visibility:hidden} /* keep the 16:9 slot so the gradient fallback shows */
+  .tile__body,.tile--xl .tile__body{position:relative;padding:1.2rem 1.3rem 1.4rem;background:var(--card);border-top:1px solid var(--line)}
+  .tile__title,.tile--xl .tile__title{font-size:1.4rem;text-shadow:none}
+  #review-switcher{right:.6rem;bottom:.6rem;padding:.2rem;opacity:.55;transition:opacity .2s}
+  #review-switcher:hover,#review-switcher:focus-within{opacity:1}
+  #review-switcher a{padding:.22rem .55rem;font-size:.72rem}
   .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;padding-bottom:.8rem;margin-inline:calc(-1 * clamp(1.1rem,4vw,2rem));padding-inline:clamp(1.1rem,4vw,2rem);scroll-padding-inline:clamp(1.1rem,4vw,2rem)}
   .card{flex:0 0 84%;scroll-snap-align:start}
   .section__head{grid-template-columns:1fr}
