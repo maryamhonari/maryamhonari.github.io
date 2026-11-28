@@ -1,0 +1,466 @@
+{
+  "profile": {
+    "name": "Maryam Honari",
+    "title": "Senior Research Engineer | Generative Vision & Foundation Models",
+    "location": "Cupertino, CA",
+    "tagline": "Taking ML research from prototype to shipped product across generative vision, language modeling and reinforcement learning.",
+    "summary": "Maryam Honari is a Senior Research Engineer at Apple with 7+ years of experience taking ML research from prototype to shipped product across generative vision, language modeling and reinforcement learning. She is the DRI for grounded prompt following in Apple Intelligence foundation image generation and editing models (text-to-image, image-to-image and multi-image). Previously, she led pre-training of user-embedding language models at Microsoft Xbox and was a core contributor to Unity's open-source ML-Agents toolkit, used by 19K+ researchers across academia and industry.",
+    "email_obfuscated": "maryamjhonari [at) g|\\/|ail dot com",
+    "photo": "assets/img/photoMaryam.jpeg",
+    "cv_pdf": "assets/pdf/MaryamHonari_CV.pdf",
+    "links": {
+      "github": "https://github.com/maryamhonari",
+      "linkedin": "https://www.linkedin.com/in/mhonari/",
+      "scholar": "https://scholar.google.com/citations?user=F19tG8QAAAAJ&hl=en",
+      "twitter": "https://twitter.com/HonariMaryam"
+    }
+  },
+
+  "competencies": [
+    "Text-to-Image & Image Editing (T2I / I2I)",
+    "Diffusion & Foundation Vision Models",
+    "Post-Training & Data Curation",
+    "LLM Pre-Training",
+    "Representation Learning",
+    "Reinforcement Learning (Offline RL, MARL)",
+    "Distributed Training"
+  ],
+
+  "skills": {
+    "languages": ["Python", "C++", "C#", "Java", "SQL", "JavaScript"],
+    "ml": ["PyTorch", "PyTorch DDP", "TensorFlow", "Hugging Face", "CUDA", "OpenCV"],
+    "infra": ["Docker", "Kubernetes", "AWS", "GCP", "Git", "Unity", "Flask"]
+  },
+
+  "experience": [
+    {
+      "role": "Senior Research Engineer",
+      "org": "Apple",
+      "team": "Apple Intelligence – Foundation Vision Models",
+      "location": "Cupertino, CA",
+      "start": "Nov 2024",
+      "end": "Present",
+      "bullets": [
+        "DRI, grounded prompt following: own prompt-adherence quality for text-to-image, image-to-image editing and multi-image creation in Apple's foundation image generation models.",
+        "Data & post-training: contribute to training-data curation and post-training of foundation visual generation models.",
+        "Visual recognition: contribute to foundation recognition models shipped in Apple HomeView."
+      ],
+      "links": [
+        {"label": "Foundation image generation models (Apple ML Research)", "url": "https://machinelearning.apple.com/research/introducing-third-generation-of-apple-foundation-models#creating-and-editing-images-with-adm-3-cloud"},
+        {"label": "Apple HomeView (Apple Newsroom)", "url": "https://www.apple.com/newsroom/2026/10/meet-apple-homeview-a-new-way-to-enjoy-entertainment-and-manage-the-home/"}
+      ]
+    },
+    {
+      "role": "Senior Research Engineer",
+      "org": "Microsoft Xbox",
+      "team": null,
+      "location": "London, UK",
+      "start": "Jul 2023",
+      "end": "Nov 2024",
+      "bullets": [
+        "Led pre-training of language models that learn player embeddings from game event sequences (Longformer, hierarchical transformers, PyTorch DDP); published at an EMNLP 2024 workshop.",
+        "Co-designed dynamic difficulty adjustment with offline RL (Decision Transformers) trained on player data."
+      ],
+      "links": [
+        {"label": "Player embeddings paper (EMNLP 2024 CustomNLP4U)", "url": "https://aclanthology.org/2024.customnlp4u-1.5.pdf"}
+      ]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "org": "Unity Technologies",
+      "team": null,
+      "location": "Vancouver, BC",
+      "start": "Feb 2021",
+      "end": "May 2023",
+      "bullets": [
+        "Core contributor to ML-Agents, Unity's open-source PyTorch toolkit for training agents in game and robotics simulation, used by 19K+ researchers.",
+        "Implemented state-of-the-art RL algorithms, including cooperative multi-agent RL; presented the work at Grace Hopper 2021.",
+        "Built integrations with Hugging Face and PettingZoo to bring ML-Agents environments to the wider research community.",
+        "Unity Safe Voice: generated synthetic text and voice data to train voice-chat toxicity-moderation models."
+      ],
+      "links": [
+        {"label": "ML-Agents (GitHub)", "url": "https://github.com/Unity-Technologies/ml-agents"},
+        {"label": "Unity on Hugging Face", "url": "https://huggingface.co/unity"}
+      ]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "org": "Kabam Games",
+      "team": null,
+      "location": "Vancouver, BC",
+      "start": "May 2019",
+      "end": "Jan 2021",
+      "bullets": [
+        "Trained RL agents for automated play-testing and game balancing.",
+        "Designed and built a game-agnostic RL platform."
+      ],
+      "links": []
+    },
+    {
+      "role": "Research Collaborator",
+      "org": "Neurolinguistics Lab, NYU",
+      "team": null,
+      "location": "Remote",
+      "start": "Sep 2018",
+      "end": "Mar 2019",
+      "bullets": [
+        "Correlated computational word embeddings with brain activity (MEG) during language composition and production (skip-gram, MNE-Python, signal processing)."
+      ],
+      "links": [
+        {"label": "NYU Neurolinguistics Lab", "url": "https://wp.nyu.edu/neurolinglab/"}
+      ]
+    },
+    {
+      "role": "Data Scientist Intern",
+      "org": "Synopsys",
+      "team": null,
+      "location": "Vancouver, BC",
+      "start": "Sep 2017",
+      "end": "Dec 2017",
+      "bullets": [
+        "Improved a deployed legal-agreement risk classifier by 10% accuracy using TF-IDF and word2vec features."
+      ],
+      "links": []
+    }
+  ],
+
+  "projects": [
+    {
+      "id": "afm-image-gen",
+      "title": "Grounded Prompt Following in Apple Foundation Image Models",
+      "org": "Apple",
+      "period": "Nov 2024 – Present",
+      "category": "industry",
+      "featured": true,
+      "blurb": "DRI for grounded prompt following across text-to-image, image editing and multi-image creation in Apple Intelligence foundation image generation models.",
+      "description": "As DRI (directly responsible individual) for grounded prompt following, Maryam owns prompt-adherence quality for text-to-image generation, image-to-image editing and multi-image creation in Apple's foundation image generation models. She also contributes to training-data curation and post-training of foundation visual generation models in the Apple Intelligence Foundation Vision Models team.",
+      "tags": ["Text-to-Image", "Image Editing", "Foundation Models", "Post-Training", "Data Curation"],
+      "image": "assets/img/projects/afm-image-gen.jpg",
+      "links": [
+        {"label": "Apple ML Research: creating and editing images", "url": "https://machinelearning.apple.com/research/introducing-third-generation-of-apple-foundation-models#creating-and-editing-images-with-adm-3-cloud", "verified": true}
+      ]
+    },
+    {
+      "id": "homeview",
+      "title": "Visual Recognition for Apple HomeView",
+      "org": "Apple",
+      "period": "Nov 2024 – Present",
+      "category": "industry",
+      "featured": true,
+      "blurb": "Contributes to the foundation visual recognition models shipped in Apple HomeView.",
+      "description": "Maryam contributes to foundation visual recognition models that ship in Apple HomeView, which Apple introduced in October 2026 as a new way to enjoy entertainment and manage the home. This work sits in the Apple Intelligence Foundation Vision Models team, alongside her work on image generation.",
+      "tags": ["Visual Recognition", "Foundation Models", "Computer Vision"],
+      "image": "assets/img/projects/homeview.jpg",
+      "links": [
+        {"label": "Apple Newsroom: Meet Apple HomeView", "url": "https://www.apple.com/newsroom/2026/10/meet-apple-homeview-a-new-way-to-enjoy-entertainment-and-manage-the-home/", "verified": true}
+      ]
+    },
+    {
+      "id": "player-lm",
+      "title": "Player Embeddings from Game Event Sequences",
+      "org": "Microsoft Xbox",
+      "period": "Jul 2023 – Nov 2024",
+      "category": "industry",
+      "featured": true,
+      "blurb": "Led pre-training of language models that learn player embeddings from game event sequences, published at an EMNLP 2024 workshop.",
+      "description": "At Microsoft Xbox, Maryam led pre-training of language models that learn player embeddings from sequences of game events, treating player behaviour as a customized language. The models used Longformer and hierarchical transformer architectures, trained with PyTorch DDP. The work was published as a pilot study at the EMNLP 2024 CustomNLP4U workshop.",
+      "tags": ["Language Models", "Pre-Training", "Representation Learning", "Transformers", "PyTorch DDP"],
+      "image": "assets/img/projects/player-lm.jpg",
+      "links": [
+        {"label": "Paper (PDF)", "url": "https://aclanthology.org/2024.customnlp4u-1.5.pdf", "verified": true}
+      ]
+    },
+    {
+      "id": "dt-difficulty",
+      "title": "Dynamic Difficulty Adjustment with Offline RL",
+      "org": "Microsoft Xbox",
+      "period": "Jul 2023 – Nov 2024",
+      "category": "industry",
+      "featured": false,
+      "blurb": "Co-designed dynamic difficulty adjustment for games using offline reinforcement learning with Decision Transformers trained on player data.",
+      "description": "Maryam co-designed an approach to dynamic difficulty adjustment in games based on offline reinforcement learning. The approach uses Decision Transformers trained on player data.",
+      "tags": ["Offline RL", "Decision Transformers", "Games"],
+      "image": "assets/img/projects/dt-difficulty.jpg",
+      "links": []
+    },
+    {
+      "id": "ml-agents",
+      "title": "Unity ML-Agents Toolkit",
+      "org": "Unity Technologies",
+      "period": "Feb 2021 – May 2023",
+      "category": "industry",
+      "featured": true,
+      "blurb": "Core contributor to Unity's open-source PyTorch toolkit for training agents in game and robotics simulation, used by 19K+ researchers.",
+      "description": "Maryam was a core contributor to ML-Agents, Unity's open-source PyTorch toolkit for training agents in game and robotics simulation. The toolkit is used by more than 19,000 researchers across academia and industry. Her work included implementing state-of-the-art reinforcement learning algorithms and building integrations that bring ML-Agents environments to the wider research community.",
+      "tags": ["Reinforcement Learning", "Open Source", "PyTorch", "Simulation", "Unity"],
+      "image": "assets/img/projects/ml-agents.jpg",
+      "links": [
+        {"label": "GitHub: Unity-Technologies/ml-agents", "url": "https://github.com/Unity-Technologies/ml-agents", "verified": true}
+      ]
+    },
+    {
+      "id": "coop-marl",
+      "title": "Cooperative Multi-Agent Reinforcement Learning",
+      "org": "Unity Technologies",
+      "period": "Feb 2021 – May 2023",
+      "category": "industry",
+      "featured": true,
+      "blurb": "Implemented state-of-the-art RL algorithms at Unity, including cooperative multi-agent RL, and presented the work at the Grace Hopper Celebration 2021.",
+      "description": "At Unity, Maryam implemented state-of-the-art reinforcement learning algorithms, including cooperative multi-agent RL. She presented this work at the Grace Hopper Celebration 2021 in the talk \"Enabling Cooperative Behaviors in Multiplayer Games Using Deep RL\".",
+      "tags": ["Multi-Agent RL", "Deep RL", "Games", "Grace Hopper 2021"],
+      "image": "assets/img/projects/coop-marl.jpg",
+      "links": [
+        {"label": "ML-Agents (GitHub)", "url": "https://github.com/Unity-Technologies/ml-agents", "verified": true}
+      ]
+    },
+    {
+      "id": "hf-integration",
+      "title": "ML-Agents on Hugging Face and PettingZoo",
+      "org": "Unity Technologies",
+      "period": "Feb 2021 – May 2023",
+      "category": "industry",
+      "featured": false,
+      "blurb": "Built integrations with Hugging Face and PettingZoo to bring ML-Agents environments to the wider research community.",
+      "description": "Maryam built integrations between Unity ML-Agents and two widely used research platforms, Hugging Face and PettingZoo. The goal was to make ML-Agents environments available to the wider research community.",
+      "tags": ["Hugging Face", "PettingZoo", "Reinforcement Learning", "Open Source"],
+      "image": "assets/img/projects/hf-integration.jpg",
+      "links": [
+        {"label": "Unity on Hugging Face", "url": "https://huggingface.co/unity", "verified": true}
+      ]
+    },
+    {
+      "id": "safe-voice",
+      "title": "Synthetic Data for Unity Safe Voice",
+      "org": "Unity Technologies",
+      "period": "Feb 2021 – May 2023",
+      "category": "industry",
+      "featured": false,
+      "blurb": "Generated synthetic text and voice data to train voice-chat toxicity-moderation models for Unity Safe Voice.",
+      "description": "Maryam contributed to Unity Safe Voice, which targets toxicity moderation in voice chat. She generated synthetic text and voice data to train its voice-chat toxicity-moderation models.",
+      "tags": ["Synthetic Data", "Speech", "Content Moderation"],
+      "image": "assets/img/projects/safe-voice.jpg",
+      "links": [
+        {"label": "Unity Safe Voice", "url": "https://unity.com/products/safe-voice", "verified": false}
+      ]
+    },
+    {
+      "id": "kabam-rl",
+      "title": "RL for Automated Play-Testing and Game Balancing",
+      "org": "Kabam Games",
+      "period": "May 2019 – Jan 2021",
+      "category": "industry",
+      "featured": false,
+      "blurb": "Trained RL agents for automated play-testing and game balancing, and designed and built a game-agnostic RL platform.",
+      "description": "At Kabam Games, Maryam trained reinforcement learning agents for automated play-testing and game balancing. She also designed and built a game-agnostic RL platform.",
+      "tags": ["Reinforcement Learning", "Play-Testing", "Game Balancing"],
+      "image": "assets/img/projects/kabam-rl.jpg",
+      "links": []
+    },
+    {
+      "id": "neural-phrase",
+      "title": "Neural Representation of Words within Phrases",
+      "org": "University of Victoria",
+      "period": "2021",
+      "category": "research",
+      "featured": true,
+      "blurb": "PLOS ONE paper (first author) that uses MEG decoding to track how adjective and noun representations evolve as they combine into phrases during speech planning.",
+      "description": "The study combines machine-learning decoding with magnetoencephalography (MEG) recorded during a picture-naming task, tracking semantic representations as they combine into two-word phrases, with single words and two-word lists as controls. Nouns were generally more decodable than adjectives, and representations of isolated nouns were recoverable when the nouns were embedded in phrases but not in lists. The results reveal a clear asymmetry between adjectives and nouns during composition.",
+      "tags": ["Neuroscience", "MEG", "Decoding", "Semantics", "PLOS ONE"],
+      "image": "assets/img/projects/neural-phrase.jpg",
+      "links": [
+        {"label": "Paper (DOI)", "url": "https://doi.org/10.1371/journal.pone.0242754", "verified": true},
+        {"label": "PDF", "url": "assets/pdf/journal.pone.0242754.pdf", "verified": true},
+        {"label": "Code", "url": "https://github.com/fyshelab/NeuralPhraseComposition", "verified": true}
+      ]
+    },
+    {
+      "id": "msc-thesis",
+      "title": "Decoding Semantic Representations during Phrase Production (M.Sc. Thesis)",
+      "org": "University of Victoria",
+      "period": "2019",
+      "category": "research",
+      "featured": false,
+      "blurb": "M.Sc. thesis applying machine learning to MEG data to decode the semantic properties of words before they are spoken.",
+      "description": "The thesis applies machine-learning methods to MEG data recorded during a picture-naming experiment to predict the semantic properties of words before they are said. Semantic decoding of the first word improves gradually as the speaker is about to say it. Compared with non-compositional tasks, planning an adjective-noun phrase is associated with an enhanced and sustained representation of the noun. The thesis was supervised by Dr. Alona Fyshe.",
+      "tags": ["MEG", "Decoding", "Language Production", "Machine Learning"],
+      "image": "assets/img/projects/msc-thesis.jpg",
+      "links": [
+        {"label": "Thesis (UVicSpace)", "url": "http://dspace.library.uvic.ca/handle/1828/10756", "verified": true}
+      ]
+    },
+    {
+      "id": "nli-ensemble",
+      "title": "Ensemble Methods for Native Language Identification",
+      "org": "University of Victoria",
+      "period": "2017",
+      "category": "research",
+      "featured": false,
+      "blurb": "Co-first-authored ensemble of SVM and neural classifiers for the NLI Shared Task 2017, which placed 2nd at the EMNLP BEA workshop.",
+      "description": "As team UVic-NLP, the authors evaluated a range of lexical features for identifying a writer's native language from writing in a second language. They trained Support Vector Machines and fully connected neural networks as base classifiers and compared methods for combining their outputs. On the closed essay track, the best SVM ensemble reached an F1 score of 0.8730 on the test set, and the team placed 2nd in the shared task.",
+      "tags": ["NLP", "Ensemble Methods", "SVM", "Shared Task"],
+      "image": "assets/img/projects/nli-ensemble.jpg",
+      "links": [
+        {"label": "Paper (PDF)", "url": "https://www.aclweb.org/anthology/W17-5023.pdf", "verified": true},
+        {"label": "Local PDF", "url": "assets/pdf/ensubmle.pdf", "verified": true},
+        {"label": "Code", "url": "https://github.com/BenjaminBenetti/NLI_Project_2017", "verified": true},
+        {"label": "NLI Shared Task 2017", "url": "https://sites.google.com/site/nlisharedtask/home", "verified": true}
+      ]
+    },
+    {
+      "id": "infovis-london",
+      "title": "Transport Expansion and Housing Affordability in London",
+      "org": "University of Victoria (information visualization course project)",
+      "period": "2018",
+      "category": "academic",
+      "featured": false,
+      "blurb": "Team course project building interactive Tableau dashboards that relate London's transit-line expansion to borough-level house prices, income and housing affordability.",
+      "description": "With Ashley Turnbull, Olga Gould and Ying Wang, Maryam built Tableau dashboards that combine Citylines transit data for London with London Datastore socio-economic indicators for 33 boroughs, using a year slider to play back line expansion alongside house prices, weekly income and the house-price-to-income ratio. Prices and income were converted to 2017 values using historic CPI to remove the effect of inflation. The team concluded that the dashboards support exploring both datasets, but that there was not enough evidence to show transport expansion is correlated with socio-economic change, since other external factors are involved.",
+      "tags": ["Data Visualization", "Tableau", "Python", "pandas", "Urban Data"],
+      "image": "assets/img/projects/infovis-london.jpg",
+      "links": []
+    },
+    {
+      "id": "fer-empathy",
+      "title": "Real-Time Facial Expression Recognition",
+      "org": "University of Victoria (deep learning course project)",
+      "period": "2017",
+      "category": "academic",
+      "featured": false,
+      "blurb": "Real-time emotion-prediction web app comparing three CNN architectures, reaching 68.2% accuracy on the FER2013 dataset.",
+      "description": "Maryam built a web application that predicts facial emotions in real time. She compared three convolutional neural network architectures, reaching 68.2% accuracy on the FER2013 dataset. The project was built with Keras, TensorFlow and OpenCV.",
+      "tags": ["Computer Vision", "CNN", "Keras", "TensorFlow", "OpenCV"],
+      "image": "assets/img/projects/fer-empathy.jpg",
+      "links": [
+        {"label": "GitHub", "url": "https://github.com/maryamhonari/empathy", "verified": true},
+        {"label": "Demo video", "url": "https://www.youtube.com/watch?v=VA9XoLuN2gM", "verified": false}
+      ]
+    },
+    {
+      "id": "face-recognition",
+      "title": "Face Recognition in Video",
+      "org": "Shiraz University (undergraduate project)",
+      "period": "2016",
+      "category": "academic",
+      "featured": false,
+      "blurb": "Online face recognition for video streams in C++ and OpenCV, benchmarking Eigenfaces, Fisherfaces, LBPH and KNN across datasets.",
+      "description": "Maryam built an application that recognizes faces in video streams online, implemented in C++ with OpenCV and a Qt GUI. She compared Eigenfaces, Fisherfaces, LBPH and k-nearest-neighbour classifiers across a variety of face datasets.",
+      "tags": ["Computer Vision", "Face Recognition", "C++", "OpenCV"],
+      "image": "assets/img/projects/face-recognition.jpg",
+      "links": [
+        {"label": "GitHub", "url": "https://github.com/maryamhonari/faceRecognition", "verified": true},
+        {"label": "Demo video", "url": "https://www.youtube.com/watch?v=7gM9-q67a1U", "verified": false}
+      ]
+    },
+    {
+      "id": "gpu-graphs",
+      "title": "Parallel Graph Algorithms on GPU",
+      "org": "Shiraz University (parallel programming course project)",
+      "period": "2015",
+      "category": "academic",
+      "featured": false,
+      "blurb": "Implemented BFS, Floyd-Warshall and graph colouring in CUDA, achieving a 90× speed-up on Floyd-Warshall for 2K-node graphs.",
+      "description": "Maryam implemented breadth-first search, Floyd-Warshall all-pairs shortest paths and graph colouring as parallel algorithms on the GPU using CUDA and C++. The Floyd-Warshall implementation achieved a 90× speed-up on graphs with 2,000 nodes.",
+      "tags": ["CUDA", "C++", "Parallel Computing", "Graph Algorithms"],
+      "image": "assets/img/projects/gpu-graphs.jpg",
+      "links": []
+    }
+  ],
+
+  "publications": [
+    {
+      "id": "honari2024players",
+      "title": "Understanding Players as if They Are Talking to the Game in a Customized Language: A Pilot Study",
+      "authors": null,
+      "venue": "EMNLP 2024 CustomNLP4U Workshop",
+      "year": 2024,
+      "note": "Workshop paper",
+      "links": [
+        {"label": "PDF", "url": "https://aclanthology.org/2024.customnlp4u-1.5.pdf"}
+      ],
+      "abstract": null,
+      "project_id": "player-lm"
+    },
+    {
+      "id": "honari2021neural",
+      "title": "Neural representation of words within phrases: Temporal evolution of color-adjectives and object-nouns during simple composition",
+      "authors": "Maryam Honari-Jahromi*, Brea Chouinard*, Esti Blanco-Elorrieta, Liina Pylkkänen, Alona Fyshe",
+      "venue": "PLOS ONE 16(3): e0242754",
+      "year": 2021,
+      "note": "First author; * equal contribution",
+      "links": [
+        {"label": "DOI", "url": "https://doi.org/10.1371/journal.pone.0242754"},
+        {"label": "PDF", "url": "assets/pdf/journal.pone.0242754.pdf"},
+        {"label": "Code", "url": "https://github.com/fyshelab/NeuralPhraseComposition"}
+      ],
+      "abstract": "In language, stored semantic representations of lexical items combine into an infinitude of complex expressions. While the neuroscience of composition has begun to mature, we do not yet understand how the stored representations evolve and morph during composition. New decoding techniques allow us to crack open this very hard question: we can train a model to recognize a representation in one context or time-point and assess its accuracy in another. We combined the decoding approach with magnetoencephalography recorded during a picture naming task to investigate the temporal evolution of noun and adjective representations during speech planning. We tracked semantic representations as they combined into simple two-word phrases, using single words and two-word lists as non-combinatory controls. We found that nouns were generally more decodable than adjectives, suggesting that noun representations were stronger and/or more consistent across trials than those of adjectives. When training and testing across contexts and times, the representations of isolated nouns were recoverable when those nouns were embedded in phrases, but not so if they were embedded in lists. Adjective representations did not show a similar consistency across isolated and phrasal contexts. Noun representations in phrases also sustained over time in a way that was not observed for any other pairing of word class and context. These findings offer a new window into the temporal evolution and context sensitivity of word representations during composition, revealing a clear asymmetry between adjectives and nouns. The impact of phrasal contexts on the decodability of nouns may be due to the nouns’ status as head of phrase—an intriguing hypothesis for future research.",
+      "project_id": "neural-phrase"
+    },
+    {
+      "id": "honari2019decoding",
+      "title": "Decoding semantic representations during production of minimal adjective-noun phrases",
+      "authors": "Maryam Honari-Jahromi",
+      "venue": "M.Sc. Thesis, University of Victoria",
+      "year": 2019,
+      "note": "Advisor: Dr. Alona Fyshe",
+      "links": [
+        {"label": "PDF", "url": "http://dspace.library.uvic.ca/handle/1828/10756"}
+      ],
+      "abstract": "Through linguistic abilities, our brain can comprehend and produce an infinite number of new sentences constructed from a finite set of words. Although recent research has uncovered the neural representation of semantics during comprehension of isolated words or adjective-noun phrases, the neural representation of the words during utterance planning is less understood. We apply existing machine learning methods to Magnetoencephalography (MEG) data recorded during a picture naming experiment, and predict the semantic properties of uttered words before they are said. We explore the representation of concepts over time, under controlled tasks, with varying compositional requirements. Our results imply that there is enough information in brain activity recorded by MEG to decode the semantic properties of the words during utterance planning. Also, we observe a gradual improvement in the semantic decoding of the first uttered word, as the participant is about to say it. Finally, we show that, compared to non-compositional tasks, planning to compose an adjective-noun phrase is associated with an enhanced and sustained representation of the noun. Our results on the neural mechanisms of basic compositional structures are a small step towards the theory of language in the brain.",
+      "project_id": "msc-thesis"
+    },
+    {
+      "id": "chan2017ensemble",
+      "title": "Ensemble Methods for Native Language Identification",
+      "authors": "Sophia Chan*, Maryam Honari-Jahromi*, Benjamin Benetti*, Aazim Lakhani, Alona Fyshe",
+      "venue": "12th Workshop on Innovative Use of NLP for Building Educational Applications (BEA), EMNLP 2017",
+      "year": 2017,
+      "note": "Co-first author (* equal contribution); 2nd place, NLI Shared Task 2017",
+      "links": [
+        {"label": "PDF", "url": "https://www.aclweb.org/anthology/W17-5023.pdf"},
+        {"label": "Local PDF", "url": "assets/pdf/ensubmle.pdf"},
+        {"label": "Code", "url": "https://github.com/BenjaminBenetti/NLI_Project_2017"}
+      ],
+      "abstract": "Our team—Uvic-NLP—explored and evaluated a variety of lexical features for Native Language Identification (NLI) within the framework of ensemble methods. Using a subset of the highest-performing features, we train Support Vector Machines (SVM) and Fully Connected Neural Networks (FCNN) as base classifiers, and test different methods for combining their outputs. Restricting our scope to the closed essay track in the NLI Shared Task 2017, we find that our best SVM ensemble achieves an F1 score of 0.8730 on the test set.",
+      "project_id": "nli-ensemble"
+    }
+  ],
+
+  "talks_honors": [
+    {"year": "2021", "text": "Speaker, Grace Hopper Celebration: \"Enabling Cooperative Behaviors in Multiplayer Games Using Deep RL\"", "url": null},
+    {"year": "2017", "text": "2nd place, Native Language Identification Shared Task, EMNLP BEA", "url": "https://sites.google.com/site/nlisharedtask/home"},
+    {"year": "2017", "text": "Volunteer mentor, Science Venture STEM workshops for youth", "url": "https://www.scienceventure.ca/"},
+    {"year": "2016", "text": "Graduate Fellowship + RA, University of Victoria (also offered by University of Alberta)", "url": null},
+    {"year": "2015", "text": "12th of 155 teams, Sharif AI Challenge (multi-agent survival game)", "url": "https://codeforces.com/blog/entry/23258"},
+    {"year": "2013", "text": "Honorable mention, ACM-ICPC Asia Regional, Tehran", "url": null},
+    {"year": "2010–11", "text": "Semi-finalist, Iranian National Olympiads in Mathematics and Informatics", "url": null}
+  ],
+
+  "education": [
+    {
+      "degree": "M.Sc. Computer Science (thesis-based)",
+      "school": "University of Victoria",
+      "location": "Victoria, BC",
+      "years": "2016 – 2019",
+      "detail": "ML & NLP, Representations Lab; advisor Dr. Alona Fyshe. Fellowship + RA. GPA 4.22 / 4.33.",
+      "url": "https://www.uvic.ca/"
+    },
+    {
+      "degree": "B.Sc. Computer Software Engineering",
+      "school": "Shiraz University",
+      "location": "Shiraz, Iran",
+      "years": "2012 – 2016",
+      "detail": "GPA 18.06 / 20. Ranked 3rd of ~100 students.",
+      "url": "https://shirazu.ac.ir/en"
+    }
+  ],
+
+  "news": [
+    {"date": "2024-11", "text": "Joined Apple as a Senior Research Engineer in Apple Intelligence – Foundation Vision Models."},
+    {"date": "2024-11", "text": "Paper on player embeddings, \"Understanding Players as if They Are Talking to the Game in a Customized Language\", at the EMNLP 2024 CustomNLP4U Workshop."},
+    {"date": "2023-07", "text": "Joined Microsoft Xbox in London as a Senior Research Engineer."},
+    {"date": "2021-09", "text": "Spoke at the Grace Hopper Celebration 2021: \"Enabling Cooperative Behaviors in Multiplayer Games Using Deep RL\"."},
+    {"date": "2021-03", "text": "Paper on the neural representation of words within phrases published in PLOS ONE."},
+    {"date": "2021-02", "text": "Joined Unity Technologies as a Machine Learning Engineer on ML-Agents."},
+    {"date": "2019-05", "text": "Joined Kabam Games as a Machine Learning Engineer."}
+  ]
+}

@@ -20,8 +20,9 @@
       <div class="author">
         {% for author in entry.author_array %}
           {% assign author_is_self = false %}
-          {% if author.last == site.scholar.last_name%}
-            {% if site.scholar.first_name contains author.first%}
+          {% comment %} site.scholar.last_name is a list, so both "Honari-Jahromi" and "Honari" match. {% endcomment %}
+          {% if site.scholar.last_name contains author.last %}
+            {% if site.scholar.first_name contains author.first %}
               {% assign author_is_self = true %}
             {% endif %}
           {% endif %}
@@ -35,16 +36,18 @@
             {% endfor %}
           {% endif %}
           
-          {% if forloop.length == 1 %}
+          {% if author.last == "others" %}
+            et al.
+          {% elsif forloop.length == 1 %}
             {% if author_is_self %}
-              <em>{{author.last}}, {{author.first}}</em>
+              <strong>{{author.last}}, {{author.first}}</strong>
             {% else %}
               {{author.last}}, {{author.first}}
             {% endif %}
           {% else %}
             {% unless forloop.last %}
               {% if author_is_self %}
-                <em>{{author.last}}, {{author.first}}</em>,
+                <strong>{{author.last}}, {{author.first}}</strong>,
               {% else %}
                 {% if coauthor_url %}
                   <a href="{{coauthor_url}}">{{author.last}}, {{author.first}}</a>,
@@ -54,7 +57,7 @@
               {% endif %}
             {% else %}
               {% if author_is_self %}
-                and <em>{{author.last}}, {{author.first}}</em>
+                and <strong>{{author.last}}, {{author.first}}</strong>
               {% else %}
                 {% if coauthor_url %}
                   and <a href="{{coauthor_url}}">{{author.last}}, {{author.first}}</a>
@@ -72,6 +75,8 @@
         <em>{{entry.journal}}</em>
       {% elsif entry.type == "inproceedings" %}
         <em>In {{entry.booktitle}}</em>
+      {% elsif entry.type == "mastersthesis" %}
+        <em>M.Sc. Thesis, {{entry.school}}</em>
       {% endif %}
       {% if entry.month %}
         {{entry.month | capitalize}}

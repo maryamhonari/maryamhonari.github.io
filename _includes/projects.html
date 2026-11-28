@@ -6,13 +6,11 @@
   {% endif %}
     <div class="card hoverable">
       {% if project.img %}
-        {% responsive_image_block %}
-          path: {{ project.img }}
-          alt: "project thumbnail"
-        {% endresponsive_image_block %}
+        {% comment %} Plain <img> (not responsive_image) so the build does not fail while project images are pending. {% endcomment %}
+        <img class="card-img-top" src="{{ project.img | relative_url }}" alt="{{ project.img_alt | default: project.title | escape }}" width="1200" height="675" loading="lazy">
       {% endif %}
       <div class="card-body">
-        <h2 class="card-title text-lowercase">{{ project.title }}</h2>
+        <h2 class="card-title">{{ project.title }}</h2>
         <p class="card-text">{{ project.description }}</p>
         <div class="row ml-1 mr-1 p-0">
           {% if project.github %}

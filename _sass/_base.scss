@@ -439,9 +439,9 @@ footer.sticky-bottom {
               text-decoration: none;
           }
         }
-        > em {
+        > strong {
+          font-weight: 600;
           border-bottom: 1px solid;
-          font-style: normal;
         }
       }
       .links {
