@@ -2,8 +2,10 @@
 """Build V3 "Bold": a dark, single-page portfolio at v3/.
 
 Stdlib only. Reads _data/portfolio.json (the single source of truth) and writes
-v3/index.html, v3/style.css and v3/main.js. Every piece of content is
-HTML-escaped. Local asset paths are emitted relative to v3/ ("../assets/...").
+v3/index.html (main page), v3/projects/index.html (all projects, with category
+filters), v3/style.css and v3/main.js. Every piece of content is HTML-escaped.
+Local asset paths are emitted relative to each page ("../assets/..." on the main
+page, "../../assets/..." on the projects page).
 
 Usage (from the repo root):
     python3 -I _scripts/build_v3.py [path/to/portfolio.json] [--out v3] [--updated "November 2026"]
@@ -26,14 +28,18 @@ def e(value):
     return html.escape("" if value is None else str(value), quote=True)
 
 
+# Path from the page being rendered back to the repo root ("../" for v3/, "../../" for v3/projects/).
+ROOT_PREFIX = "../"
+
+
 def href(url):
-    """Return a safe href: external URLs untouched, repo-local paths prefixed with ../"""
+    """Return a safe href: external URLs untouched, repo-local paths made relative to the page."""
     url = (url or "").strip()
     if re.match(r"^(https?:|mailto:)", url, re.I) or url.startswith("#"):
         return url
     if re.match(r"^[a-z][a-z0-9+.-]*:", url, re.I):  # javascript:, data:, ...
         return "#"
-    return "../" + url.lstrip("/")
+    return ROOT_PREFIX + url.lstrip("/")
 
 
 def link(url, label, cls=""):
@@ -212,32 +218,61 @@ def render_featured(data):
     {section_head("01", "work", "Featured work", "Hover, focus or tap a tile for details.")}
     <div class="bento">{''.join(tiles)}
     </div>
+    <p class="more-cta"><a class="btn btn--grad btn--lg" href="projects/">See all {len(data["projects"])} projects <span aria-hidden="true">→</span></a></p>
   </div>
 </section>"""
 
 
-def render_more(data):
-    rest = [p for p in data["projects"] if not p.get("featured")]
+CATEGORIES = [("industry", "Industry"), ("research", "Research"), ("academic", "Academic")]
+
+
+def render_projects_main(data):
+    """Body of v3/projects/: header, filter chips (shown only with JS) and every project."""
+    projects = data["projects"]
+    counts = {k: sum(1 for p in projects if p.get("category") == k) for k, _ in CATEGORIES}
+    chips = [f'<button type="button" class="chip" data-filter="all" aria-pressed="true">All <span>{len(projects)}</span></button>']
+    chips += [f'<button type="button" class="chip" data-filter="{e(k)}" aria-pressed="false">{e(label)} <span>{counts[k]}</span></button>'
+              for k, label in CATEGORIES if counts[k]]
+    summary = ", ".join(f"{counts[k]} {label.lower()}" for k, label in CATEGORIES if counts[k])
     cards = []
-    for i, p in enumerate(rest):
+    for i, p in enumerate(projects):
+        cat = p.get("category") or ""
+        cat_label = dict(CATEGORIES).get(cat, cat.title())
+        featured = '<li class="badge">Featured</li>' if p.get("featured") else ""
+        more = (f'<details><summary>More</summary><p>{e(p["description"])}</p></details>'
+                if p.get("description") and p.get("description") != p.get("blurb") else "")
         cards.append(f"""
-      <li class="card reveal">
-        <div class="card__media" style="--h:{hue(i + 3)}">{cover_img(p, "card__img")}</div>
+      <li class="card reveal" data-category="{e(cat)}" id="{e(p['id'])}">
+        <div class="card__media" style="--h:{hue(i)}">{cover_img(p, "card__img")}</div>
         <div class="card__body">
+          <ul class="badges" role="list">{featured}<li class="badge badge--year">{e(cat_label)}</li></ul>
           <p class="meta">{e(p['org'])} <span aria-hidden="true">·</span> {e(p['period'])}</p>
-          <h3 class="card__title">{e(p['title'])}</h3>
+          <h2 class="card__title">{e(p['title'])}</h2>
           <p>{e(p['blurb'])}</p>
+          {render_tags(p.get('tags', []))}
           {render_links(p.get('links'), 'pill pill--sm')}
+          {more}
         </div>
       </li>""")
     return f"""
-<section class="section" id="projects" aria-labelledby="projects-h">
+<header class="pagehead" id="top">
+  <div class="hero__glow" aria-hidden="true"></div>
   <div class="wrap">
-    {section_head("02", "projects", "More projects")}
-    <ul class="strip" role="list" tabindex="0" aria-label="More projects (scrollable on small screens)">{''.join(cards)}
+    <p class="kicker"><span class="dot" aria-hidden="true"></span><span><a href="../">{e(data["profile"]["name"])}</a> / Projects</span></p>
+    <h1 class="pagehead__title">All <span class="grad">projects</span></h1>
+    <p class="lead">{len(projects)} projects: {e(summary)}.</p>
+  </div>
+</header>
+<main id="main">
+<section class="section section--tight" aria-label="Project list">
+  <div class="wrap">
+    <div class="filters" role="group" aria-label="Filter projects by category" hidden>{''.join(chips)}</div>
+    <p class="filter-status" aria-live="polite"></p>
+    <ul class="pgrid" role="list">{''.join(cards)}
     </ul>
   </div>
-</section>"""
+</section>
+</main>"""
 
 
 def render_pubs(data):
@@ -274,7 +309,7 @@ def render_pubs(data):
     return f"""
 <section class="section" id="research" aria-labelledby="research-h">
   <div class="wrap">
-    {section_head("03", "research", "Research & publications")}
+    {section_head("02", "research", "Research & publications")}
     <div class="pubs">{''.join(cards)}
     </div>
   </div>
@@ -305,7 +340,7 @@ def render_journey(data):
     return f"""
 <section class="section" id="journey" aria-labelledby="journey-h">
   <div class="wrap">
-    {section_head("04", "journey", "Journey")}
+    {section_head("03", "journey", "Journey")}
     <ol class="timeline" role="list">{''.join(h for _, h in items)}
     </ol>
   </div>
@@ -321,7 +356,7 @@ def render_honors(data):
     return f"""
 <section class="section" id="honors" aria-labelledby="honors-h">
   <div class="wrap">
-    {section_head("05", "honors", "Talks & honors")}
+    {section_head("04", "honors", "Talks & honors")}
     <ul class="honors" role="list">{''.join(rows)}</ul>
   </div>
 </section>"""
@@ -351,31 +386,26 @@ def render_footer(data, updated):
 </footer>"""
 
 
-def render_page(data, updated):
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+           "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' "
+           "stop-color='%238b93ff'/%3E%3Cstop offset='1' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E"
+           "%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3C/svg%3E")
+
+
+def render_shell(data, updated, *, title, desc, path, body, home, projects, anchors, switcher, extra_head=""):
+    """Common page frame. `home`/`projects` are links to the two pages, `anchors` the prefix for
+    main-page section links ("#" on the main page, "../#" on the projects page)."""
     p = data["profile"]
-    title = f'{p["name"]} — {p.get("title", "").replace("|", "·")}'
-    desc = p.get("tagline") or ""
+    url = f"{SITE_URL}/{path}"
     og_image = SITE_URL + "/" + p["photo"].lstrip("/")
-    ld = {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": p["name"],
-        "jobTitle": p.get("title", "").split("|")[0].strip(),
-        "worksFor": {"@type": "Organization", "name": (data.get("experience") or [{}])[0].get("org")},
-        "address": p.get("location"),
-        "image": og_image,
-        "url": SITE_URL + "/",
-        "sameAs": [u for u in p.get("links", {}).values() if u],
-    }
-    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
-    favicon = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-               "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' "
-               "stop-color='%238b93ff'/%3E%3Cstop offset='1' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E"
-               "%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3C/svg%3E")
-    nav = [("work", "Work"), ("projects", "Projects"), ("research", "Research"),
-           ("journey", "Journey"), ("honors", "Honors")]
-    nav_html = "".join(f'<li><a href="#{k}">{e(v)}</a></li>' for k, v in nav)
+    on_projects = projects == "./"
+    nav = [(f"{anchors}work", "Work", False), (projects, "Projects", on_projects),
+           (f"{anchors}research", "Research", False), (f"{anchors}journey", "Journey", False),
+           (f"{anchors}honors", "Honors", False)]
+    current = ' class="is-active" aria-current="page"'
+    nav_html = "".join(f'<li><a href="{e(h)}"{current if cur else ""}>{e(t)}</a></li>' for h, t, cur in nav)
     initials = "".join(w[0] for w in p["name"].split()[:2])
+    v1, v2, v3 = switcher
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -386,51 +416,87 @@ def render_page(data, updated):
 <meta name="author" content="{e(p['name'])}">
 <meta name="theme-color" content="#0b0f1a">
 <meta name="color-scheme" content="dark">
-<link rel="canonical" href="{e(SITE_URL)}/v3/">
+<link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{e(SITE_URL)}/v3/">
+<meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(og_image)}">
 <meta property="og:image:alt" content="Portrait of {e(p['name'])}">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(og_image)}">
-<link rel="icon" href="{favicon}">
+<link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{ld_json}</script>
-<script src="main.js" defer></script>
+<link rel="stylesheet" href="{home}style.css">
+{extra_head}<script src="{home}main.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="topnav" aria-label="Primary">
   <div class="wrap topnav__inner">
-    <a class="brand" href="#top" aria-label="{e(p['name'])}, back to top">{e(initials)}</a>
+    <a class="brand" href="{e(home)}" aria-label="{e(p['name'])}, home">{e(initials)}</a>
     <ul class="topnav__links" role="list">{nav_html}</ul>
     <a class="btn btn--sm btn--grad" href="#contact">Contact</a>
   </div>
 </nav>
-{render_hero(data)}
-<main id="main">
-{render_focus(data)}
-{render_featured(data)}
-{render_more(data)}
-{render_pubs(data)}
-{render_journey(data)}
-{render_honors(data)}
-</main>
+{body}
 {render_footer(data, updated)}
 <!-- remove after review -->
 <nav id="review-switcher" aria-label="Design versions for review">
-  <a href="../">V1</a><a href="../v2/">V2</a><a href="./" aria-current="page">V3</a>
+  <a href="{v1}">V1</a><a href="{v2}">V2</a><a href="{v3}" aria-current="page">V3</a>
 </nav>
 </body>
 </html>
 """
+
+
+def render_page(data, updated):
+    global ROOT_PREFIX
+    ROOT_PREFIX = "../"
+    p = data["profile"]
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": p["name"],
+        "jobTitle": p.get("title", "").split("|")[0].strip(),
+        "worksFor": {"@type": "Organization", "name": (data.get("experience") or [{}])[0].get("org")},
+        "address": p.get("location"),
+        "image": SITE_URL + "/" + p["photo"].lstrip("/"),
+        "url": SITE_URL + "/",
+        "sameAs": [u for u in p.get("links", {}).values() if u],
+    }
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    body = f"""{render_hero(data)}
+<main id="main">
+{render_focus(data)}
+{render_featured(data)}
+{render_pubs(data)}
+{render_journey(data)}
+{render_honors(data)}
+</main>"""
+    return render_shell(
+        data, updated,
+        title=f'{p["name"]} — {p.get("title", "").replace("|", "·")}',
+        desc=p.get("tagline") or "", path="v3/", body=body,
+        home="./", projects="projects/", anchors="#", switcher=("../", "../v2/", "./"),
+        extra_head=f'<script type="application/ld+json">{ld_json}</script>\n')
+
+
+def render_projects_page(data, updated):
+    global ROOT_PREFIX
+    ROOT_PREFIX = "../../"
+    p = data["profile"]
+    n = len(data["projects"])
+    return render_shell(
+        data, updated,
+        title=f'Projects · {p["name"]}',
+        desc=f'All {n} projects by {p["name"]}, across industry, research and academic work.',
+        path="v3/projects/", body=render_projects_main(data),
+        home="../", projects="./", anchors="../#", switcher=("../../", "../../v2/", "../"))
 
 
 # ---------------------------------------------------------------- assets
@@ -567,8 +633,28 @@ code{font-family:var(--mono)}
 }
 
 /* ---------- more projects ---------- */
-.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
-.strip:focus-visible{outline-offset:6px}
+.more-cta{display:flex;justify-content:center;margin-top:2rem}
+.btn--lg{padding:1rem 2rem;font-size:1.1rem;font-family:var(--display);box-shadow:0 18px 50px -18px rgba(139,147,255,.7)}
+.btn--lg span{transition:transform .2s}
+.btn--lg:hover span{transform:translateX(4px)}
+
+/* ---------- projects page ---------- */
+.pagehead{position:relative;overflow:hidden;isolation:isolate;padding:clamp(3rem,7vw,5.5rem) 0 1rem}
+.pagehead .kicker a{color:inherit;text-decoration:none}
+.pagehead .kicker a:hover{color:var(--text);text-decoration:underline}
+.pagehead__title{font-size:clamp(3.2rem,9vw,7rem);font-weight:700;letter-spacing:-.045em;line-height:.95;margin:1rem 0 1.2rem}
+.section--tight{padding-top:2rem}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}
+.chip{font:600 .95rem var(--body);color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);
+  padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip span{font-weight:500;opacity:.8;margin-left:.2rem}
+.chip:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
+.chip[aria-pressed=true]{background:var(--grad);color:#0b0f1a;border-color:transparent}
+.filter-status{color:var(--muted);font-size:.9rem;min-height:1.4em;margin-bottom:1.2rem}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.1rem}
+.pgrid .card__title{font-size:1.25rem}
+.pgrid .badges{margin-bottom:.2rem}
+.card details{margin-top:.6rem}
 .card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
 .card:hover{border-color:rgba(94,234,212,.4)}
 .card__media{aspect-ratio:16/9;
@@ -681,8 +767,8 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
   #review-switcher{right:.6rem;bottom:.6rem;padding:.2rem;opacity:.55;transition:opacity .2s}
   #review-switcher:hover,#review-switcher:focus-within{opacity:1}
   #review-switcher a{padding:.22rem .55rem;font-size:.72rem}
-  .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;padding-bottom:.8rem;margin-inline:calc(-1 * clamp(1.1rem,4vw,2rem));padding-inline:clamp(1.1rem,4vw,2rem);scroll-padding-inline:clamp(1.1rem,4vw,2rem)}
-  .card{flex:0 0 84%;scroll-snap-align:start}
+  .pgrid{grid-template-columns:1fr}
+  .btn--lg{width:100%;justify-content:center}
   .section__head{grid-template-columns:1fr}
   .section__sub{grid-column:1}
   .honor{grid-template-columns:1fr;gap:.2rem}
@@ -729,7 +815,7 @@ JS = r"""/* V3 "Bold" — generated by _scripts/build_v3.py. Progressive enhance
   // Highlight the current section in the top nav.
   if ("IntersectionObserver" in window) {
     var links = {};
-    document.querySelectorAll(".topnav__links a").forEach(function (a) {
+    document.querySelectorAll('.topnav__links a[href^="#"]').forEach(function (a) {
       links[a.getAttribute("href").slice(1)] = a;
     });
     var spy = new IntersectionObserver(function (entries) {
@@ -751,6 +837,32 @@ JS = r"""/* V3 "Bold" — generated by _scripts/build_v3.py. Progressive enhance
       if (s) spy.observe(s);
     });
   }
+
+  // Projects page: category filter chips. The chips are rendered `hidden` and only shown
+  // here, so without JS every project is listed and no dead controls appear.
+  var bar = document.querySelector(".filters");
+  if (bar) {
+    var cards = document.querySelectorAll(".pgrid > .card");
+    var status = document.querySelector(".filter-status");
+    var chips = bar.querySelectorAll(".chip");
+    bar.hidden = false;
+    bar.addEventListener("click", function (ev) {
+      var chip = ev.target.closest(".chip");
+      if (!chip) return;
+      var f = chip.getAttribute("data-filter");
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var match = f === "all" || card.getAttribute("data-category") === f;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+      if (status) {
+        status.textContent = f === "all" ? "" :
+          "Showing " + shown + " " + chip.firstChild.textContent.trim().toLowerCase() + " project" + (shown === 1 ? "" : "s") + ".";
+      }
+    });
+  }
 })();
 """
 
@@ -766,8 +878,10 @@ def main(argv=None):
         data = json.load(f)
 
     os.makedirs(args.out, exist_ok=True)
+    os.makedirs(os.path.join(args.out, "projects"), exist_ok=True)
     outputs = {
         "index.html": render_page(data, args.updated),
+        os.path.join("projects", "index.html"): render_projects_page(data, args.updated),
         "style.css": CSS,
         "main.js": JS,
     }

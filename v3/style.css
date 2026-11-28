@@ -130,8 +130,28 @@ code{font-family:var(--mono)}
 }
 
 /* ---------- more projects ---------- */
-.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
-.strip:focus-visible{outline-offset:6px}
+.more-cta{display:flex;justify-content:center;margin-top:2rem}
+.btn--lg{padding:1rem 2rem;font-size:1.1rem;font-family:var(--display);box-shadow:0 18px 50px -18px rgba(139,147,255,.7)}
+.btn--lg span{transition:transform .2s}
+.btn--lg:hover span{transform:translateX(4px)}
+
+/* ---------- projects page ---------- */
+.pagehead{position:relative;overflow:hidden;isolation:isolate;padding:clamp(3rem,7vw,5.5rem) 0 1rem}
+.pagehead .kicker a{color:inherit;text-decoration:none}
+.pagehead .kicker a:hover{color:var(--text);text-decoration:underline}
+.pagehead__title{font-size:clamp(3.2rem,9vw,7rem);font-weight:700;letter-spacing:-.045em;line-height:.95;margin:1rem 0 1.2rem}
+.section--tight{padding-top:2rem}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}
+.chip{font:600 .95rem var(--body);color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);
+  padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip span{font-weight:500;opacity:.8;margin-left:.2rem}
+.chip:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
+.chip[aria-pressed=true]{background:var(--grad);color:#0b0f1a;border-color:transparent}
+.filter-status{color:var(--muted);font-size:.9rem;min-height:1.4em;margin-bottom:1.2rem}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.1rem}
+.pgrid .card__title{font-size:1.25rem}
+.pgrid .badges{margin-bottom:.2rem}
+.card details{margin-top:.6rem}
 .card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
 .card:hover{border-color:rgba(94,234,212,.4)}
 .card__media{aspect-ratio:16/9;
@@ -244,8 +264,8 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
   #review-switcher{right:.6rem;bottom:.6rem;padding:.2rem;opacity:.55;transition:opacity .2s}
   #review-switcher:hover,#review-switcher:focus-within{opacity:1}
   #review-switcher a{padding:.22rem .55rem;font-size:.72rem}
-  .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;padding-bottom:.8rem;margin-inline:calc(-1 * clamp(1.1rem,4vw,2rem));padding-inline:clamp(1.1rem,4vw,2rem);scroll-padding-inline:clamp(1.1rem,4vw,2rem)}
-  .card{flex:0 0 84%;scroll-snap-align:start}
+  .pgrid{grid-template-columns:1fr}
+  .btn--lg{width:100%;justify-content:center}
   .section__head{grid-template-columns:1fr}
   .section__sub{grid-column:1}
   .honor{grid-template-columns:1fr;gap:.2rem}

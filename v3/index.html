@@ -23,16 +23,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="./style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Maryam Honari", "jobTitle": "Senior Research Engineer", "worksFor": {"@type": "Organization", "name": "Apple"}, "address": "Cupertino, CA", "image": "https://maryamhonari.github.io/assets/img/photoMaryam.jpeg", "url": "https://maryamhonari.github.io/", "sameAs": ["https://github.com/maryamhonari", "https://www.linkedin.com/in/mhonari/", "https://scholar.google.com/citations?user=F19tG8QAAAAJ&hl=en", "https://twitter.com/HonariMaryam"]}</script>
-<script src="main.js" defer></script>
+<script src="./main.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="topnav" aria-label="Primary">
   <div class="wrap topnav__inner">
-    <a class="brand" href="#top" aria-label="Maryam Honari, back to top">MH</a>
-    <ul class="topnav__links" role="list"><li><a href="#work">Work</a></li><li><a href="#projects">Projects</a></li><li><a href="#research">Research</a></li><li><a href="#journey">Journey</a></li><li><a href="#honors">Honors</a></li></ul>
+    <a class="brand" href="./" aria-label="Maryam Honari, home">MH</a>
+    <ul class="topnav__links" role="list"><li><a href="#work">Work</a></li><li><a href="projects/">Projects</a></li><li><a href="#research">Research</a></li><li><a href="#journey">Journey</a></li><li><a href="#honors">Honors</a></li></ul>
     <a class="btn btn--sm btn--grad" href="#contact">Contact</a>
   </div>
 </nav>
@@ -147,110 +147,13 @@
       </div>
     </article>
     </div>
-  </div>
-</section>
-
-<section class="section" id="projects" aria-labelledby="projects-h">
-  <div class="wrap">
-    <div class="section__head"><span class="section__num" aria-hidden="true">02</span><h2 id="projects-h" class="section__title">More projects</h2></div>
-    <ul class="strip" role="list" tabindex="0" aria-label="More projects (scrollable on small screens)">
-      <li class="card reveal">
-        <div class="card__media" style="--h:300"><img class="card__img" src="../assets/img/projects/dt-difficulty.jpg" alt="Cover image for Dynamic Difficulty Adjustment with Offline RL" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">Microsoft Xbox <span aria-hidden="true">·</span> Jul 2023 – Nov 2024</p>
-          <h3 class="card__title">Dynamic Difficulty Adjustment with Offline RL</h3>
-          <p>I co-designed dynamic difficulty adjustment for games using offline reinforcement learning with Decision Transformers trained on player data.</p>
-          
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:200"><img class="card__img" src="../assets/img/projects/hf-integration.jpg" alt="Cover image for ML-Agents on Hugging Face and PettingZoo" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">Unity Technologies <span aria-hidden="true">·</span> Feb 2021 – May 2023</p>
-          <h3 class="card__title">ML-Agents on Hugging Face and PettingZoo</h3>
-          <p>I built integrations with Hugging Face and PettingZoo to bring ML-Agents environments to the wider research community.</p>
-          <ul class="links" role="list"><li><a class="pill pill--sm" href="https://huggingface.co/unity">Unity on Hugging Face</a></li></ul>
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:260"><img class="card__img" src="../assets/img/projects/safe-voice.jpg" alt="Cover image for Synthetic Data for Unity Safe Voice" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">Unity Technologies <span aria-hidden="true">·</span> Feb 2021 – May 2023</p>
-          <h3 class="card__title">Synthetic Data for Unity Safe Voice</h3>
-          <p>I generated synthetic text and voice data to train voice-chat toxicity-moderation models for Unity Safe Voice.</p>
-          <ul class="links" role="list"><li><a class="pill pill--sm" href="https://unity.com/products/safe-voice">Unity Safe Voice</a></li></ul>
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:160"><img class="card__img" src="../assets/img/projects/kabam-rl.jpg" alt="Cover image for RL for Automated Play-Testing and Game Balancing" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">Kabam Games <span aria-hidden="true">·</span> May 2019 – Jan 2021</p>
-          <h3 class="card__title">RL for Automated Play-Testing and Game Balancing</h3>
-          <p>I trained RL agents for automated play-testing and game balancing, and designed and built a game-agnostic RL platform.</p>
-          
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:225"><img class="card__img" src="../assets/img/projects/msc-thesis.jpg" alt="Cover image for Decoding Semantic Representations during Phrase Production (M.Sc. Thesis)" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">University of Victoria <span aria-hidden="true">·</span> 2019</p>
-          <h3 class="card__title">Decoding Semantic Representations during Phrase Production (M.Sc. Thesis)</h3>
-          <p>My M.Sc. thesis applies machine learning to MEG data to decode the semantic properties of words before they are spoken.</p>
-          <ul class="links" role="list"><li><a class="pill pill--sm" href="http://dspace.library.uvic.ca/handle/1828/10756">Thesis (UVicSpace)</a></li></ul>
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:290"><img class="card__img" src="../assets/img/projects/nli-ensemble.jpg" alt="Cover image for Ensemble Methods for Native Language Identification" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">University of Victoria <span aria-hidden="true">·</span> 2017</p>
-          <h3 class="card__title">Ensemble Methods for Native Language Identification</h3>
-          <p>Our co-first-authored ensemble of SVM and neural classifiers for the NLI Shared Task 2017 placed 2nd at the EMNLP BEA workshop.</p>
-          <ul class="links" role="list"><li><a class="pill pill--sm" href="https://www.aclweb.org/anthology/W17-5023.pdf">Paper (PDF)</a></li><li><a class="pill pill--sm" href="../assets/pdf/ensubmle.pdf">Local PDF</a></li><li><a class="pill pill--sm" href="https://github.com/BenjaminBenetti/NLI_Project_2017">Code</a></li><li><a class="pill pill--sm" href="https://sites.google.com/site/nlisharedtask/home">NLI Shared Task 2017</a></li></ul>
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:185"><img class="card__img" src="../assets/img/projects/infovis-london.jpg" alt="Cover image for Transport Expansion and Housing Affordability in London" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">University of Victoria (information visualization course project) <span aria-hidden="true">·</span> 2018</p>
-          <h3 class="card__title">Transport Expansion and Housing Affordability in London</h3>
-          <p>Team course project with Ashley Turnbull, Olga Gould and Ying Wang, building interactive Tableau dashboards that relate London&#x27;s transit-line expansion to borough-level house prices, income and housing affordability.</p>
-          
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:245"><img class="card__img" src="../assets/img/projects/fer-empathy.jpg" alt="Cover image for Real-Time Facial Expression Recognition" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">University of Victoria (deep learning course project) <span aria-hidden="true">·</span> 2017</p>
-          <h3 class="card__title">Real-Time Facial Expression Recognition</h3>
-          <p>Real-time emotion-prediction web app comparing three CNN architectures, reaching 68.2% accuracy on the FER2013 dataset.</p>
-          <ul class="links" role="list"><li><a class="pill pill--sm" href="https://www.youtube.com/watch?v=VA9XoLuN2gM">Demo video (YouTube)</a></li><li><a class="pill pill--sm" href="https://github.com/maryamhonari/empathy">GitHub</a></li></ul>
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:275"><img class="card__img" src="../assets/img/projects/face-recognition.jpg" alt="Cover image for Face Recognition in Video" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">Shiraz University (undergraduate project) <span aria-hidden="true">·</span> 2016</p>
-          <h3 class="card__title">Face Recognition in Video</h3>
-          <p>Online face recognition for video streams in C++ and OpenCV, benchmarking Eigenfaces, Fisherfaces, LBPH and KNN across datasets.</p>
-          <ul class="links" role="list"><li><a class="pill pill--sm" href="https://github.com/maryamhonari/faceRecognition">GitHub</a></li><li><a class="pill pill--sm" href="https://www.youtube.com/watch?v=7gM9-q67a1U">Demo video</a></li></ul>
-        </div>
-      </li>
-      <li class="card reveal">
-        <div class="card__media" style="--h:175"><img class="card__img" src="../assets/img/projects/gpu-graphs.jpg" alt="Cover image for Parallel Graph Algorithms on GPU" width="1200" height="675" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
-        <div class="card__body">
-          <p class="meta">Shiraz University (parallel programming course project) <span aria-hidden="true">·</span> 2015</p>
-          <h3 class="card__title">Parallel Graph Algorithms on GPU</h3>
-          <p>I implemented BFS, Floyd-Warshall and graph colouring in CUDA, achieving a 90× speed-up on Floyd-Warshall for 2K-node graphs.</p>
-          
-        </div>
-      </li>
-    </ul>
+    <p class="more-cta"><a class="btn btn--grad btn--lg" href="projects/">See all 16 projects <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
 
 <section class="section" id="research" aria-labelledby="research-h">
   <div class="wrap">
-    <div class="section__head"><span class="section__num" aria-hidden="true">03</span><h2 id="research-h" class="section__title">Research &amp; publications</h2></div>
+    <div class="section__head"><span class="section__num" aria-hidden="true">02</span><h2 id="research-h" class="section__title">Research &amp; publications</h2></div>
     <div class="pubs">
       <article class="pub reveal">
         <ul class="badges" role="list"><li class="badge">EMNLP</li><li class="badge">CustomNLP4U</li><li class="badge badge--year">2024</li></ul>
@@ -294,7 +197,7 @@
 
 <section class="section" id="journey" aria-labelledby="journey-h">
   <div class="wrap">
-    <div class="section__head"><span class="section__num" aria-hidden="true">04</span><h2 id="journey-h" class="section__title">Journey</h2></div>
+    <div class="section__head"><span class="section__num" aria-hidden="true">03</span><h2 id="journey-h" class="section__title">Journey</h2></div>
     <ol class="timeline" role="list">
       <li class="tl__item reveal">
         <p class="tl__when"><span class="tl__type">Work</span> Nov 2024 – Present</p>
@@ -356,7 +259,7 @@
 
 <section class="section" id="honors" aria-labelledby="honors-h">
   <div class="wrap">
-    <div class="section__head"><span class="section__num" aria-hidden="true">05</span><h2 id="honors-h" class="section__title">Talks &amp; honors</h2></div>
+    <div class="section__head"><span class="section__num" aria-hidden="true">04</span><h2 id="honors-h" class="section__title">Talks &amp; honors</h2></div>
     <ul class="honors" role="list"><li class="honor reveal"><span class="honor__year">2021</span><span class="honor__text">Speaker, Grace Hopper Celebration: &quot;Enabling Cooperative Behaviors in Multiplayer Games Using Deep RL&quot;</span></li><li class="honor reveal"><span class="honor__year">2017</span><span class="honor__text"><a href="https://sites.google.com/site/nlisharedtask/home">2nd place, Native Language Identification Shared Task, EMNLP BEA</a></span></li><li class="honor reveal"><span class="honor__year">2017</span><span class="honor__text"><a href="https://www.scienceventure.ca/">Volunteer mentor, Science Venture STEM workshops for youth</a></span></li><li class="honor reveal"><span class="honor__year">2016</span><span class="honor__text">Graduate Fellowship + RA, University of Victoria (also offered by University of Alberta)</span></li><li class="honor reveal"><span class="honor__year">2015</span><span class="honor__text"><a href="https://codeforces.com/blog/entry/23258">12th of 155 teams, Sharif AI Challenge (multi-agent survival game)</a></span></li><li class="honor reveal"><span class="honor__year">2013</span><span class="honor__text">Honorable mention, ACM-ICPC Asia Regional, Tehran</span></li><li class="honor reveal"><span class="honor__year">2010–11</span><span class="honor__text">Semi-finalist, Iranian National Olympiads in Mathematics and Informatics</span></li></ul>
   </div>
 </section>
