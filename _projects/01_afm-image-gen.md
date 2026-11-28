@@ -16,13 +16,15 @@ period: "Nov 2024 – Present"
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-As DRI (directly responsible individual) for grounded prompt following, Maryam owns prompt-adherence quality for text-to-image generation, image-to-image editing and multi-image creation in Apple's foundation image generation models. She also contributes to training-data curation and post-training of foundation visual generation models in the Apple Intelligence Foundation Vision Models team.
+As DRI (directly responsible individual) for grounded prompt following, Maryam owns prompt-adherence quality for text-to-image generation, image-to-image editing and multi-image creation in Apple's foundation image generation models. She also contributes to training-data curation and post-training of foundation visual generation models, including GRPO and on-policy distillation (OPD), in the Apple Intelligence Foundation Vision Models team.
 
 <p class="project-tags">
   <span class="badge project-tag">Text-to-Image</span>
   <span class="badge project-tag">Image Editing</span>
   <span class="badge project-tag">Foundation Models</span>
   <span class="badge project-tag">Post-Training</span>
+  <span class="badge project-tag">GRPO</span>
+  <span class="badge project-tag">On-Policy Distillation</span>
   <span class="badge project-tag">Data Curation</span>
 </p>
 
