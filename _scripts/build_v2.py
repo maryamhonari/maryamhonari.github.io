@@ -147,7 +147,7 @@ def render_hero(profile, competencies):
     </ul>
   </div>
   <div class="hero-photo">
-    <img src="{href(profile["photo"])}" alt="Portrait of {esc(profile["name"])}" width="1685" height="1920" fetchpriority="high" decoding="async">
+    <img src="{href(profile["photo"])}" alt="Portrait of {esc(profile["name"])}" width="1685" height="1920" fetchpriority="high">
   </div>
   <div class="hero-chips">
     <h2 class="visually-hidden">Core competencies</h2>
@@ -403,6 +403,8 @@ def render_page(data):
     title = f'{profile["name"]} | {profile.get("title", "")}'
     desc = profile.get("tagline") or profile.get("summary", "")
     og_image = f"{SITE_URL}/{OG_IMAGE}"
+    og_proj = next((x for x in projects if x.get("image") == OG_IMAGE), None)
+    og_alt = f'Cover image for {og_proj["title"]}' if og_proj else profile["name"]
     body = "\n".join(
         [
             render_featured(projects),
@@ -432,6 +434,7 @@ def render_page(data):
 <meta property="og:image" content="{esc(og_image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <script>{HEAD_SCRIPT}</script>
@@ -658,7 +661,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 .filter:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
 .filter[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.filter .count { font-variant-numeric: tabular-nums; opacity: .65; margin-left: .2rem; font-weight: 500; }
+.filter .count { font-variant-numeric: tabular-nums; margin-left: .2rem; font-weight: 500; }
 .project-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; align-items: start; }
 .project-card article {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;

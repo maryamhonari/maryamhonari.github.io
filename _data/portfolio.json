@@ -313,7 +313,7 @@
       "period": "2018",
       "category": "academic",
       "featured": false,
-      "blurb": "Team course project building interactive Tableau dashboards that relate London's transit-line expansion to borough-level house prices, income and housing affordability.",
+      "blurb": "Team course project with Ashley Turnbull, Olga Gould and Ying Wang, building interactive Tableau dashboards that relate London's transit-line expansion to borough-level house prices, income and housing affordability.",
       "description": "With Ashley Turnbull, Olga Gould and Ying Wang, Maryam built Tableau dashboards that combine Citylines transit data for London with London Datastore socio-economic indicators for 33 boroughs, using a year slider to play back line expansion alongside house prices, weekly income and the house-price-to-income ratio. Prices and income were converted to 2017 values using historic CPI to remove the effect of inflation. The team concluded that the dashboards support exploring both datasets, but that there was not enough evidence to show transport expansion is correlated with socio-economic change, since other external factors are involved.",
       "tags": ["Data Visualization", "Tableau", "Python", "pandas", "Urban Data"],
       "image": "assets/img/projects/infovis-london.jpg",
