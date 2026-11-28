@@ -386,6 +386,7 @@ def render_page(data, updated):
 <meta name="author" content="{e(p['name'])}">
 <meta name="theme-color" content="#0b0f1a">
 <meta name="color-scheme" content="dark">
+<link rel="canonical" href="{e(SITE_URL)}/v3/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">

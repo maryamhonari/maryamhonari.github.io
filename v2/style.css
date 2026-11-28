@@ -203,7 +203,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 .filter:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
 .filter[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.filter .count { font-variant-numeric: tabular-nums; opacity: .65; margin-left: .2rem; font-weight: 500; }
+.filter .count { font-variant-numeric: tabular-nums; margin-left: .2rem; font-weight: 500; }
 .project-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; align-items: start; }
 .project-card article {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;

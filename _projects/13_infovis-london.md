@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Transport Expansion and Housing Affordability in London"
-description: "Team course project building interactive Tableau dashboards that relate London's transit-line expansion to borough-level house prices, income and housing affordability."
+description: "Team course project with Ashley Turnbull, Olga Gould and Ying Wang, building interactive Tableau dashboards that relate London's transit-line expansion to borough-level house prices, income and housing affordability."
 img: assets/img/projects/infovis-london.jpg
 img_alt: "Tableau dashboard relating London transit lines to borough house prices, from the course report"
 importance: 13
