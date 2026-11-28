@@ -163,21 +163,19 @@
   "projects": [
     {
       "id": "afm-image-gen",
-      "title": "Grounded Prompt Following in Apple Foundation Image Models",
+      "title": "Apple Foundation Image Models",
       "org": "Apple",
       "period": "Nov 2024 – Present",
       "category": "industry",
       "featured": true,
-      "blurb": "DRI for grounded prompt following across text-to-image, image editing and multi-image creation in Apple Intelligence foundation image generation models.",
-      "description": "As DRI (directly responsible individual) for grounded prompt following, Maryam owns prompt-adherence quality for text-to-image generation, image-to-image editing and multi-image creation in Apple's foundation image generation models. She also contributes to training-data curation and post-training of foundation visual generation models, including GRPO and on-policy distillation (OPD), in the Apple Intelligence Foundation Vision Models team.",
+      "blurb": "Works on Apple Intelligence foundation image generation models, spanning text-to-image (T2I) and text-and-image-to-image (TI2I) generation.",
+      "description": "Maryam works on Apple's foundation image generation models in the Apple Intelligence Foundation Vision Models team. The work covers general image generation: creating images from text prompts (text-to-image, T2I) and generating or editing images from text together with input images (text-and-image-to-image, TI2I), including multi-image creation. She also contributes to the data and post-training of these models.",
       "tags": [
+        "Image Generation",
         "Text-to-Image",
-        "Image Editing",
+        "Text+Image-to-Image",
         "Foundation Models",
-        "Post-Training",
-        "GRPO",
-        "On-Policy Distillation",
-        "Data Curation"
+        "Post-Training"
       ],
       "image": "assets/img/projects/afm-image-gen.jpg",
       "links": [
