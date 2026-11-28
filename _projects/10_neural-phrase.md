@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Neural Representation of Words within Phrases"
-description: "PLOS ONE paper (first author) that uses MEG decoding to track how adjective and noun representations evolve as they combine into phrases during speech planning."
+description: "My first-author PLOS ONE paper uses MEG decoding to track how adjective and noun representations evolve as they combine into phrases during speech planning."
 img: assets/img/projects/neural-phrase.jpg
 img_alt: "Figure from the PLOS ONE paper on the neural representation of words within phrases"
 importance: 10

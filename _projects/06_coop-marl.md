@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Cooperative Multi-Agent Reinforcement Learning"
-description: "Implemented state-of-the-art RL algorithms at Unity, including cooperative multi-agent RL, and presented the work at the Grace Hopper Celebration 2021."
+description: "I implemented state-of-the-art RL algorithms at Unity, including cooperative multi-agent RL, and presented the work at the Grace Hopper Celebration 2021."
 img: assets/img/projects/coop-marl.jpg
 img_alt: "Cooperative multi-agent learning environment from Unity ML-Agents"
 importance: 6
@@ -17,7 +17,7 @@ github: https://github.com/Unity-Technologies/ml-agents
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-At Unity, Maryam implemented state-of-the-art reinforcement learning algorithms, including cooperative multi-agent RL. She presented this work at the Grace Hopper Celebration 2021 in the talk "Enabling Cooperative Behaviors in Multiplayer Games Using Deep RL".
+At Unity, I implemented state-of-the-art reinforcement learning algorithms, including cooperative multi-agent RL. I presented this work at the Grace Hopper Celebration 2021 in the talk "Enabling Cooperative Behaviors in Multiplayer Games Using Deep RL".
 
 <p class="project-tags">
   <span class="badge project-tag">Multi-Agent RL</span>

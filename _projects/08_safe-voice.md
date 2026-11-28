@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Synthetic Data for Unity Safe Voice"
-description: "Generated synthetic text and voice data to train voice-chat toxicity-moderation models for Unity Safe Voice."
+description: "I generated synthetic text and voice data to train voice-chat toxicity-moderation models for Unity Safe Voice."
 img: assets/img/projects/safe-voice.jpg
 img_alt: "Cover graphic for synthetic text and voice data in Unity Safe Voice"
 importance: 8
@@ -16,7 +16,7 @@ period: "Feb 2021 – May 2023"
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-Maryam contributed to Unity Safe Voice, which targets toxicity moderation in voice chat. She generated synthetic text and voice data to train its voice-chat toxicity-moderation models.
+I contributed to Unity Safe Voice, which targets toxicity moderation in voice chat. I generated synthetic text and voice data to train its voice-chat toxicity-moderation models.
 
 <p class="project-tags">
   <span class="badge project-tag">Synthetic Data</span>
