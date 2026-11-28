@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Build V3 "Bold": a dark, single-page portfolio at v3/.
+"""Build V3 "Bold" (archived): a dark portfolio page plus an all-projects page.
 
-Stdlib only. Reads _data/portfolio.json (the single source of truth) and writes
-v3/index.html (main page), v3/projects/index.html (all projects, with category
-filters), v3/style.css and v3/main.js. Every piece of content is HTML-escaped.
-Local asset paths are emitted relative to each page ("../assets/..." on the main
-page, "../../assets/..." on the projects page).
+Stdlib only. Reads _data/portfolio.json from the repo root (the single source of
+truth) and writes, next to this script by default:
+    index.html, projects/index.html, style.css, main.js
+Every piece of content is HTML-escaped. Local asset paths are emitted relative to
+each page using SITE_PATH's depth ("../../assets/..." on the main page,
+"../../../assets/..." on the projects page while archived at archive/v3-bold/).
 
 Usage (from the repo root):
-    python3 -I _scripts/build_v3.py [path/to/portfolio.json] [--out v3] [--updated "November 2026"]
+    python3 -I archive/v3-bold/build_v3.py [path/to/portfolio.json] [--out DIR] [--updated "November 2026"]
+
+To restore as the main site, see README.md (change SITE_PATH and --out).
 """
 import argparse
 import html
@@ -17,10 +20,17 @@ import os
 import re
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 DEFAULT_JSON = os.path.join(REPO, "_data", "portfolio.json")
-DEFAULT_OUT = os.path.join(REPO, "v3")
+DEFAULT_OUT = HERE
 SITE_URL = "https://maryamhonari.github.io"
+# Where the generated main page lives, relative to the site/repo root. Its depth sets the
+# relative prefix back to the root: "archive/v3-bold/" -> "../../" (projects page: one more "../").
+# To make this the main site again, set SITE_PATH = "" and build with --out at the repo root
+# (or SITE_PATH = "v3/" with --out v3).
+SITE_PATH = "archive/v3-bold/"
+ROOT = "../" * SITE_PATH.strip("/").count("/") + ("../" if SITE_PATH.strip("/") else "")
 
 
 def md_bold(html_text):
@@ -33,12 +43,12 @@ def e(value):
     return html.escape("" if value is None else str(value), quote=True)
 
 
-# Path from the page being rendered back to the repo root ("../" for v3/, "../../" for v3/projects/).
-ROOT_PREFIX = "../"
+# Path from the page being rendered back to the repo root (set per page in render_page / render_projects_page).
+ROOT_PREFIX = ROOT
 
 
 
-_REPO_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent
+_REPO_DIR = __import__("pathlib").Path(REPO)
 
 
 def _version_tag(repo_path):
@@ -245,7 +255,7 @@ CATEGORIES = [("industry", "Industry"), ("research", "Research"), ("academic", "
 
 
 def render_projects_main(data):
-    """Body of v3/projects/: header, filter chips (shown only with JS) and every project."""
+    """Body of the projects/ page: header, filter chips (shown only with JS) and every project."""
     projects = data["projects"]
     counts = {k: sum(1 for p in projects if p.get("category") == k) for k, _ in CATEGORIES}
     chips = [f'<button type="button" class="chip" data-filter="all" aria-pressed="true">All <span>{len(projects)}</span></button>']
@@ -410,7 +420,7 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3C/svg%3E")
 
 
-def render_shell(data, updated, *, title, desc, path, body, home, projects, anchors, switcher, extra_head=""):
+def render_shell(data, updated, *, title, desc, path, body, home, projects, anchors, extra_head=""):
     """Common page frame. `home`/`projects` are links to the two pages, `anchors` the prefix for
     main-page section links ("#" on the main page, "../#" on the projects page)."""
     p = data["profile"]
@@ -423,7 +433,6 @@ def render_shell(data, updated, *, title, desc, path, body, home, projects, anch
     current = ' class="is-active" aria-current="page"'
     nav_html = "".join(f'<li><a href="{e(h)}"{current if cur else ""}>{e(t)}</a></li>' for h, t, cur in nav)
     initials = "".join(w[0] for w in p["name"].split()[:2])
-    v1, v2, v3 = switcher
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -463,10 +472,6 @@ def render_shell(data, updated, *, title, desc, path, body, home, projects, anch
 </nav>
 {body}
 {render_footer(data, updated)}
-<!-- remove after review -->
-<nav id="review-switcher" aria-label="Design versions for review">
-  <a href="{v1}">V1</a><a href="{v2}">V2</a><a href="{v3}" aria-current="page">V3</a>
-</nav>
 </body>
 </html>
 """
@@ -474,7 +479,7 @@ def render_shell(data, updated, *, title, desc, path, body, home, projects, anch
 
 def render_page(data, updated):
     global ROOT_PREFIX
-    ROOT_PREFIX = "../"
+    ROOT_PREFIX = ROOT
     p = data["profile"]
     ld = {
         "@context": "https://schema.org",
@@ -499,22 +504,22 @@ def render_page(data, updated):
     return render_shell(
         data, updated,
         title=f'{p["name"]} — {p.get("title", "").replace("|", "·")}',
-        desc=p.get("tagline") or "", path="v3/", body=body,
-        home="./", projects="projects/", anchors="#", switcher=("../", "../v2/", "./"),
+        desc=p.get("tagline") or "", path=SITE_PATH, body=body,
+        home="./", projects="projects/", anchors="#",
         extra_head=f'<script type="application/ld+json">{ld_json}</script>\n')
 
 
 def render_projects_page(data, updated):
     global ROOT_PREFIX
-    ROOT_PREFIX = "../../"
+    ROOT_PREFIX = "../" + ROOT
     p = data["profile"]
     n = len(data["projects"])
     return render_shell(
         data, updated,
         title=f'Projects · {p["name"]}',
         desc=f'All {n} projects by {p["name"]}, across industry, research and academic work.',
-        path="v3/projects/", body=render_projects_main(data),
-        home="../", projects="./", anchors="../#", switcher=("../../", "../../v2/", "../"))
+        path=SITE_PATH + "projects/", body=render_projects_main(data),
+        home="../", projects="./", anchors="../#")
 
 
 # ---------------------------------------------------------------- assets
@@ -741,12 +746,6 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
 .contact__links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2rem}
 .fineprint{margin-top:3rem;color:var(--dim);font-size:.85rem}
 
-/* ---------- review switcher (remove after review) ---------- */
-#review-switcher{position:fixed;right:1rem;bottom:1rem;z-index:90;display:flex;gap:.2rem;padding:.3rem;border-radius:999px;
-  background:rgba(17,23,39,.9);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-#review-switcher a{padding:.35rem .8rem;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.85rem}
-#review-switcher a:hover{color:var(--text)}
-#review-switcher a[aria-current]{background:var(--grad);color:#0b0f1a}
 
 /* ---------- scroll reveal (JS adds .reveal--pending only to below-the-fold items) ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -783,9 +782,6 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
   .tile__img[hidden]{display:block!important;visibility:hidden} /* keep the 16:9 slot so the gradient fallback shows */
   .tile__body,.tile--xl .tile__body{position:relative;padding:1.2rem 1.3rem 1.4rem;background:var(--card);border-top:1px solid var(--line)}
   .tile__title,.tile--xl .tile__title{font-size:1.4rem;text-shadow:none}
-  #review-switcher{right:.6rem;bottom:.6rem;padding:.2rem;opacity:.55;transition:opacity .2s}
-  #review-switcher:hover,#review-switcher:focus-within{opacity:1}
-  #review-switcher a{padding:.22rem .55rem;font-size:.72rem}
   .pgrid{grid-template-columns:1fr}
   .btn--lg{width:100%;justify-content:center}
   .section__head{grid-template-columns:1fr}
@@ -797,7 +793,7 @@ details p{margin-top:.7rem;color:var(--muted);font-size:.93rem}
   .frame img{aspect-ratio:1/1}
 }
 @media print{
-  .topnav,#review-switcher,.hero__glow,.contact__glow{display:none}
+  .topnav,.hero__glow,.contact__glow{display:none}
   .reveal--pending{opacity:1;transform:none}
   .tile__more{max-height:none!important;opacity:1!important}
 }
