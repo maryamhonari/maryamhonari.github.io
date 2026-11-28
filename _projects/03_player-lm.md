@@ -3,7 +3,7 @@ layout: page
 title: "Player Embeddings from Game Event Sequences"
 description: "I led pre-training of language models that learn player embeddings from game event sequences, published at an EMNLP 2024 workshop."
 img: assets/img/projects/player-lm.jpg
-img_alt: "Cover graphic for the player-embedding language models paper, showing game events treated as a language"
+img_alt: "Player embeddings clustered into eight groups (left) and a heatmap of average gameplay features per cluster (right)"
 importance: 3
 category: industry
 org: "Microsoft Xbox"
