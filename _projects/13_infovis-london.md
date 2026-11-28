@@ -25,3 +25,7 @@ With Ashley Turnbull, Olga Gould and Ying Wang, I built Tableau dashboards that 
   <span class="badge project-tag">pandas</span>
   <span class="badge project-tag">Urban Data</span>
 </p>
+
+#### Links
+
+- [Demo presentation (Google Slides)](https://docs.google.com/presentation/d/1UR90bDNEwvWs1XqXOZvSvjYZrWbzLIrVsFdj2wTPIG8/edit?usp=sharing)
