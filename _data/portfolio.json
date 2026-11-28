@@ -501,14 +501,14 @@
       "image": "assets/img/projects/fer-empathy.jpg",
       "links": [
         {
-          "label": "GitHub",
-          "url": "https://github.com/maryamhonari/empathy",
+          "label": "Demo video (YouTube)",
+          "url": "https://www.youtube.com/watch?v=VA9XoLuN2gM",
           "verified": true
         },
         {
-          "label": "Demo video",
-          "url": "https://www.youtube.com/watch?v=VA9XoLuN2gM",
-          "verified": false
+          "label": "GitHub",
+          "url": "https://github.com/maryamhonari/empathy",
+          "verified": true
         }
       ]
     },
