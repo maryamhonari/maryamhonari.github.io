@@ -30,19 +30,23 @@ jobs:
         bundler-cache: true
     - name: Install mermaid CLI (jekyll-diagrams)
       run: npm install -g mermaid.cli
-    - name: Setup deploy options
-      id: setup
+
+    # Pull requests: build only, and upload the built site so it can be previewed.
+    - name: Build preview
+      if: github.event_name == 'pull_request'
+      run: bundle exec jekyll build --trace -d "$RUNNER_TEMP/site"
+    - name: Upload preview artifact
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: site-preview
+        path: ${{ runner.temp }}/site
+        retention-days: 14
+
+    # Pushes to master/main: build and publish to gh-pages.
+    - name: Deploy website
+      if: github.event_name == 'push'
       run: |
         git config --global user.name "GitHub Action"
         git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        if [[ ${GITHUB_REF} = refs/pull/*/merge ]]; then # pull request: build only
-          echo "SRC_BRANCH=${GITHUB_HEAD_REF}" >> "$GITHUB_OUTPUT"
-          echo "NO_PUSH=--no-push" >> "$GITHUB_OUTPUT"
-        elif [[ ${GITHUB_REF} = refs/heads/* ]]; then # branch, e.g. master
-          echo "SRC_BRANCH=${GITHUB_REF#refs/heads/}" >> "$GITHUB_OUTPUT"
-        fi
-        echo "DEPLOY_BRANCH=gh-pages" >> "$GITHUB_OUTPUT"
-    - name: Deploy website
-      run: yes | bin/deploy --verbose ${{ steps.setup.outputs.NO_PUSH }}
-                    --src ${{ steps.setup.outputs.SRC_BRANCH }}
-                    --deploy ${{ steps.setup.outputs.DEPLOY_BRANCH }}
+        yes | bin/deploy --verbose --src "${GITHUB_REF#refs/heads/}" --deploy gh-pages
