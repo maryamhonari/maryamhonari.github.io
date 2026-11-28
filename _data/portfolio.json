@@ -480,7 +480,13 @@
         "Urban Data"
       ],
       "image": "assets/img/projects/infovis-london.jpg",
-      "links": []
+      "links": [
+        {
+          "label": "Demo presentation (Google Slides)",
+          "url": "https://docs.google.com/presentation/d/1UR90bDNEwvWs1XqXOZvSvjYZrWbzLIrVsFdj2wTPIG8/edit?usp=sharing",
+          "verified": true
+        }
+      ]
     },
     {
       "id": "fer-empathy",
