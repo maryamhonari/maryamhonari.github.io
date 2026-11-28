@@ -27,7 +27,13 @@ Maryam built a web application that predicts facial emotions in real time. She c
   <span class="badge project-tag">OpenCV</span>
 </p>
 
+<div class="project-video">
+  <iframe src="https://www.youtube-nocookie.com/embed/VA9XoLuN2gM" title="Demo video: real-time facial expression recognition (empathy)"
+          loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</div>
+<style>.project-video{position:relative;width:100%;aspect-ratio:16/9;margin:1.5rem 0;border-radius:.5rem;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.15)}.project-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+
 #### Links
 
+- [Demo video (YouTube)](https://www.youtube.com/watch?v=VA9XoLuN2gM)
 - [GitHub](https://github.com/maryamhonari/empathy)
-- [Demo video](https://www.youtube.com/watch?v=VA9XoLuN2gM)
