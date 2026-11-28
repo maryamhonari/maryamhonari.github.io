@@ -37,6 +37,19 @@ def e(value):
 ROOT_PREFIX = "../"
 
 
+
+_REPO_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent
+
+
+def _version_tag(repo_path):
+    """Short content hash for local images, so browsers fetch a fresh copy when a file changes."""
+    import hashlib as _h
+    p = _REPO_DIR / repo_path.split("?", 1)[0].split("#", 1)[0].lstrip("/")
+    if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg") and p.is_file():
+        return "?v=" + _h.sha1(p.read_bytes()).hexdigest()[:8]
+    return ""
+
+
 def href(url):
     """Return a safe href: external URLs untouched, repo-local paths made relative to the page."""
     url = (url or "").strip()
@@ -44,7 +57,7 @@ def href(url):
         return url
     if re.match(r"^[a-z][a-z0-9+.-]*:", url, re.I):  # javascript:, data:, ...
         return "#"
-    return ROOT_PREFIX + url.lstrip("/")
+    return ROOT_PREFIX + url.lstrip("/") + _version_tag(url)
 
 
 def link(url, label, cls=""):
