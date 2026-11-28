@@ -29,7 +29,7 @@
   // Highlight the current section in the top nav.
   if ("IntersectionObserver" in window) {
     var links = {};
-    document.querySelectorAll(".topnav__links a").forEach(function (a) {
+    document.querySelectorAll('.topnav__links a[href^="#"]').forEach(function (a) {
       links[a.getAttribute("href").slice(1)] = a;
     });
     var spy = new IntersectionObserver(function (entries) {
@@ -49,6 +49,32 @@
     Object.keys(links).forEach(function (id) {
       var s = document.getElementById(id);
       if (s) spy.observe(s);
+    });
+  }
+
+  // Projects page: category filter chips. The chips are rendered `hidden` and only shown
+  // here, so without JS every project is listed and no dead controls appear.
+  var bar = document.querySelector(".filters");
+  if (bar) {
+    var cards = document.querySelectorAll(".pgrid > .card");
+    var status = document.querySelector(".filter-status");
+    var chips = bar.querySelectorAll(".chip");
+    bar.hidden = false;
+    bar.addEventListener("click", function (ev) {
+      var chip = ev.target.closest(".chip");
+      if (!chip) return;
+      var f = chip.getAttribute("data-filter");
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      var shown = 0;
+      cards.forEach(function (card) {
+        var match = f === "all" || card.getAttribute("data-category") === f;
+        card.hidden = !match;
+        if (match) shown++;
+      });
+      if (status) {
+        status.textContent = f === "all" ? "" :
+          "Showing " + shown + " " + chip.firstChild.textContent.trim().toLowerCase() + " project" + (shown === 1 ? "" : "s") + ".";
+      }
     });
   }
 })();

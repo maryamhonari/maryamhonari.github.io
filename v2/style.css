@@ -98,6 +98,9 @@ ul, ol { margin: 0; padding: 0; }
   color: var(--muted); text-decoration: none; white-space: nowrap;
 }
 .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+.nav-links a.nav-cta { color: var(--accent); background: var(--accent-soft); font-weight: 600; margin-right: .35rem; }
+.nav-links a.nav-cta:hover { color: var(--accent-strong); }
+.nav-links a.nav-cta[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- hero ---------- */
 .hero {
@@ -139,6 +142,7 @@ ul, ol { margin: 0; padding: 0; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
 .btn-sm { padding: .42rem .8rem; font-size: .84rem; }
+.btn-lg { padding: .8rem 1.4rem; font-size: 1rem; }
 .btn-ghost { background: transparent; color: var(--accent); border-color: transparent; }
 .btn-ghost:hover { color: var(--accent-strong); background: var(--accent-soft); border-color: transparent; box-shadow: none; }
 
@@ -154,6 +158,11 @@ ul, ol { margin: 0; padding: 0; }
 .kicker { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-bottom: .5rem; }
 .section-head h2 { font-size: clamp(1.75rem, 3.2vw, 2.35rem); font-weight: 700; letter-spacing: -0.03em; }
 .lede { color: var(--muted); margin-top: .6rem; font-size: 1.05rem; }
+.section-head h1 { font-size: clamp(2.2rem, 5vw, 3.25rem); font-weight: 700; letter-spacing: -0.035em; }
+.section-first { border-top: 0; padding-top: clamp(2rem, 5vw, 3.5rem); }
+.crumb { font-size: .9rem; margin-bottom: 1.25rem; }
+.crumb a { text-decoration: none; font-weight: 550; }
+.crumb a:hover { text-decoration: underline; }
 .meta { color: var(--faint); font-size: .88rem; }
 
 /* ---------- covers ---------- */
@@ -185,6 +194,7 @@ ul, ol { margin: 0; padding: 0; }
 .feature-body h3 { font-size: 1.3rem; font-weight: 650; }
 .feature-body > p:not(.meta) { color: var(--muted); }
 .link-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: auto; padding-top: .6rem; }
+.see-all { display: flex; justify-content: center; margin-top: 2.5rem; }
 
 .badge {
   align-self: flex-start; font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
@@ -324,7 +334,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 #review-switcher a { padding: .35rem .75rem; border-radius: 999px; color: var(--muted); text-decoration: none; }
 #review-switcher a:hover { color: var(--text); background: var(--surface-2); }
-#review-switcher a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+#review-switcher a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 @media (max-width: 640px) {
   #review-switcher { right: .5rem; bottom: .5rem; padding: .2rem; font-size: .7rem; opacity: .6; transition: opacity .2s; }
   #review-switcher a { padding: .25rem .5rem; }

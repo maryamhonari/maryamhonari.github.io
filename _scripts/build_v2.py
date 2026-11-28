@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build the V2 "Modern" single-page portfolio from _data/portfolio.json.
+"""Build the V2 "Modern" portfolio from _data/portfolio.json.
 
-Stdlib only. Writes v2/index.html and v2/style.css (no Jekyll front matter, so
-Jekyll copies them verbatim). All asset paths are emitted relative to v2/
-("../assets/..."), so the page works at https://maryamhonari.github.io/v2/ and
-under `python3 -m http.server` run from the repo root.
+Stdlib only. Writes v2/index.html (home), v2/projects/index.html (all projects
+with category filters) and v2/style.css (shared). No Jekyll front matter, so
+Jekyll copies them verbatim. All asset paths are relative ("../assets/..." from
+v2/, "../../assets/..." from v2/projects/), so the pages work at
+https://maryamhonari.github.io/v2/ and under `python3 -m http.server` run from
+the repo root.
 
 Usage (from anywhere):
     python3 -I _scripts/build_v2.py [path/to/portfolio.json] [--out DIR]
@@ -25,9 +27,9 @@ OG_IMAGE = "assets/img/projects/afm-image-gen.jpg"
 CATEGORIES = [("industry", "Industry"), ("research", "Research"), ("academic", "Academic")]
 CATEGORY_LABEL = dict(CATEGORIES)
 
+# Home-page anchors shown in the top nav (after the prominent "Projects" link).
 NAV = [
     ("work", "Work"),
-    ("projects", "Projects"),
     ("publications", "Publications"),
     ("experience", "Experience"),
     ("education", "Education"),
@@ -42,11 +44,17 @@ def esc(value):
     return html.escape("" if value is None else str(value), quote=True)
 
 
+# Relative path from the page being rendered to the repo root. render_home() /
+# render_projects_page() set it before rendering ("../" for v2/, "../../" for
+# v2/projects/).
+ROOT = "../"
+
+
 def href(url):
-    """Escape a URL; make repo-local paths relative to v2/."""
+    """Escape a URL; make repo-local paths relative to the current page."""
     url = (url or "").strip()
     if not url.startswith(("http://", "https://", "mailto:", "#", "../", "./", "/")):
-        url = "../" + url
+        url = ROOT + url
     return esc(url)
 
 
@@ -115,11 +123,17 @@ def meta_line(project):
     return f'<p class="meta">{esc(project.get("org"))} <span aria-hidden="true">·</span> {esc(project.get("period"))}</p>'
 
 
-def render_nav(profile):
-    links = "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for a, t in NAV)
+def render_nav(profile, page):
+    """page is "home" or "projects"; anchors point back to the home page from projects/."""
+    home = "" if page == "home" else "../"
+    proj_href = "projects/" if page == "home" else "./"
+    current = ' aria-current="page"' if page == "projects" else ""
+    links = f'<li><a class="nav-cta" href="{proj_href}"{current}>Projects</a></li>'
+    links += "".join(f'<li><a href="{home}#{a}">{esc(t)}</a></li>' for a, t in NAV)
+    brand_href = "#top" if page == "home" else "../"
     return f"""<header class="site-nav">
   <nav class="container nav-inner" aria-label="Primary">
-    <a class="brand" href="#top">{esc(profile["name"])}</a>
+    <a class="brand" href="{brand_href}">{esc(profile["name"])}</a>
     <ul class="nav-links">{links}</ul>
   </nav>
 </header>"""
@@ -156,11 +170,11 @@ def render_hero(profile, competencies):
 </section>"""
 
 
-def section_head(anchor, kicker, title, lede=None):
+def section_head(anchor, kicker, title, lede=None, level=2):
     lede_html = f'<p class="lede">{esc(lede)}</p>' if lede else ""
     return (
         f'<div class="section-head"><p class="kicker">{esc(kicker)}</p>'
-        f'<h2 id="{anchor}-title">{esc(title)}</h2>{lede_html}</div>'
+        f'<h{level} id="{anchor}-title">{esc(title)}</h{level}>{lede_html}</div>'
     )
 
 
@@ -177,13 +191,14 @@ def render_featured(projects):
       <h3 id="f-{esc(p["id"])}">{esc(p["title"])}</h3>
       {meta_line(p)}
       <p>{esc(p.get("blurb"))}</p>
-      <div class="link-row">{link_buttons(p.get("links"))}<a class="btn btn-sm btn-ghost" href="#p-{esc(p["id"])}">More details</a></div>
+      <div class="link-row">{link_buttons(p.get("links"))}<a class="btn btn-sm btn-ghost" href="projects/#p-{esc(p["id"])}">More details<span class="visually-hidden"> about {esc(p["title"])}</span></a></div>
     </div>
   </article>
 </li>""")
     return f"""<section id="work" class="section container" aria-labelledby="work-title">
   {section_head("work", "Featured", "Selected work", "Highlights from shipped products, open-source tooling and published research.")}
   <ul class="feature-grid" role="list">{"".join(cards)}</ul>
+  <div class="see-all"><a class="btn btn-primary btn-lg" href="projects/">See all {len(projects)} projects <span aria-hidden="true">→</span></a></div>
 </section>"""
 
 
@@ -217,8 +232,9 @@ def render_projects(projects):
     </div>
   </article>
 </li>""")
-    return f"""<section id="projects" class="section container" aria-labelledby="projects-title">
-  {section_head("projects", "Portfolio", "All projects", "Industry, research and academic work, newest first.")}
+    return f"""<section id="projects" class="section section-first container" aria-labelledby="projects-title">
+  <p class="crumb"><a href="../">← Back to home</a></p>
+  {section_head("projects", "Portfolio", f"All {len(projects)} projects", "Industry, research and academic work, newest first. Open a card's details for the full description, tags and links.", level=1)}
   <div class="filters" id="project-filters" role="group" aria-label="Filter projects by category" hidden>{"".join(chips)}</div>
   <p class="visually-hidden" id="filter-status" role="status" aria-live="polite"></p>
   <ul class="project-grid" id="project-grid" role="list">{"".join(cards)}</ul>
@@ -347,11 +363,14 @@ def render_footer(profile):
 </footer>"""
 
 
-SWITCHER = """<!-- Review switcher: remove after review -->
+def switcher(page):
+    v1, v2, v3 = ("../", "./", "../v3/") if page == "home" else ("../../", "../", "../../v3/")
+    cur = "page" if page == "home" else "true"
+    return f"""<!-- Review switcher: remove after review -->
 <nav id="review-switcher" aria-label="Design version switcher">
-  <a href="../">V1</a>
-  <a href="./" aria-current="page">V2</a>
-  <a href="../v3/">V3</a>
+  <a href="{v1}">V1</a>
+  <a href="{v2}" aria-current="{cur}">V2</a>
+  <a href="{v3}">V3</a>
 </nav>
 <!-- /Review switcher: remove after review -->"""
 
@@ -396,25 +415,14 @@ BODY_SCRIPT = """(function () {
 })();"""
 
 
-def render_page(data):
+def page_shell(data, page, title, desc, canonical, main_html, css_href, script=""):
     profile = data["profile"]
     projects = data.get("projects", [])
-    by_id = {p["id"]: p for p in projects}
-    title = f'{profile["name"]} | {profile.get("title", "")}'
-    desc = profile.get("tagline") or profile.get("summary", "")
     og_image = f"{SITE_URL}/{OG_IMAGE}"
     og_proj = next((x for x in projects if x.get("image") == OG_IMAGE), None)
     og_alt = f'Cover image for {og_proj["title"]}' if og_proj else profile["name"]
-    body = "\n".join(
-        [
-            render_featured(projects),
-            render_projects(projects),
-            render_publications(data.get("publications", []), by_id),
-            render_experience(data.get("experience", [])),
-            render_education(data.get("education", []), data.get("skills", {})),
-            render_honors(data.get("talks_honors", [])),
-        ]
-    )
+    og_type = "profile" if page == "home" else "website"
+    script_html = f"<script>\n{script}\n</script>\n" if script else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -426,34 +434,65 @@ def render_page(data):
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="{SITE_URL}/v2/">
-<meta property="og:type" content="profile">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{SITE_URL}/v2/">
+<meta property="og:url" content="{esc(canonical)}">
 <meta property="og:image" content="{esc(og_image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
 <meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{css_href}">
 <script>{HEAD_SCRIPT}</script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
-{render_nav(profile)}
+{render_nav(profile, page)}
 <main id="main">
-{render_hero(profile, data.get("competencies", []))}
-{body}
+{main_html}
 </main>
 {render_footer(profile)}
-{SWITCHER}
-<script>
-{BODY_SCRIPT}
-</script>
-</body>
+{switcher(page)}
+{script_html}</body>
 </html>
 """
+
+
+def render_home(data):
+    global ROOT
+    ROOT = "../"
+    profile = data["profile"]
+    projects = data.get("projects", [])
+    by_id = {p["id"]: p for p in projects}
+    main_html = "\n".join(
+        [
+            render_hero(profile, data.get("competencies", [])),
+            render_featured(projects),
+            render_publications(data.get("publications", []), by_id),
+            render_experience(data.get("experience", [])),
+            render_education(data.get("education", []), data.get("skills", {})),
+            render_honors(data.get("talks_honors", [])),
+        ]
+    )
+    title = f'{profile["name"]} | {profile.get("title", "")}'
+    desc = profile.get("tagline") or profile.get("summary", "")
+    return page_shell(data, "home", title, desc, f"{SITE_URL}/v2/", main_html, "style.css")
+
+
+def render_projects_page(data):
+    global ROOT
+    ROOT = "../../"
+    profile = data["profile"]
+    projects = data.get("projects", [])
+    title = f'Projects | {profile["name"]}'
+    desc = (
+        f'All {len(projects)} projects by {profile["name"]}: industry, research and academic work '
+        "in generative vision, language modeling and reinforcement learning."
+    )
+    return page_shell(data, "projects", title, desc, f"{SITE_URL}/v2/projects/",
+                      render_projects(projects), "../style.css", BODY_SCRIPT)
 
 
 CSS = r"""/* V2 "Modern" | generated by _scripts/build_v2.py; edit there, not here. */
@@ -556,6 +595,9 @@ ul, ol { margin: 0; padding: 0; }
   color: var(--muted); text-decoration: none; white-space: nowrap;
 }
 .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+.nav-links a.nav-cta { color: var(--accent); background: var(--accent-soft); font-weight: 600; margin-right: .35rem; }
+.nav-links a.nav-cta:hover { color: var(--accent-strong); }
+.nav-links a.nav-cta[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- hero ---------- */
 .hero {
@@ -597,6 +639,7 @@ ul, ol { margin: 0; padding: 0; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
 .btn-sm { padding: .42rem .8rem; font-size: .84rem; }
+.btn-lg { padding: .8rem 1.4rem; font-size: 1rem; }
 .btn-ghost { background: transparent; color: var(--accent); border-color: transparent; }
 .btn-ghost:hover { color: var(--accent-strong); background: var(--accent-soft); border-color: transparent; box-shadow: none; }
 
@@ -612,6 +655,11 @@ ul, ol { margin: 0; padding: 0; }
 .kicker { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-bottom: .5rem; }
 .section-head h2 { font-size: clamp(1.75rem, 3.2vw, 2.35rem); font-weight: 700; letter-spacing: -0.03em; }
 .lede { color: var(--muted); margin-top: .6rem; font-size: 1.05rem; }
+.section-head h1 { font-size: clamp(2.2rem, 5vw, 3.25rem); font-weight: 700; letter-spacing: -0.035em; }
+.section-first { border-top: 0; padding-top: clamp(2rem, 5vw, 3.5rem); }
+.crumb { font-size: .9rem; margin-bottom: 1.25rem; }
+.crumb a { text-decoration: none; font-weight: 550; }
+.crumb a:hover { text-decoration: underline; }
 .meta { color: var(--faint); font-size: .88rem; }
 
 /* ---------- covers ---------- */
@@ -643,6 +691,7 @@ ul, ol { margin: 0; padding: 0; }
 .feature-body h3 { font-size: 1.3rem; font-weight: 650; }
 .feature-body > p:not(.meta) { color: var(--muted); }
 .link-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: auto; padding-top: .6rem; }
+.see-all { display: flex; justify-content: center; margin-top: 2.5rem; }
 
 .badge {
   align-self: flex-start; font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
@@ -782,7 +831,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 #review-switcher a { padding: .35rem .75rem; border-radius: 999px; color: var(--muted); text-decoration: none; }
 #review-switcher a:hover { color: var(--text); background: var(--surface-2); }
-#review-switcher a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+#review-switcher a[aria-current] { background: var(--accent); color: var(--accent-ink); }
 @media (max-width: 640px) {
   #review-switcher { right: .5rem; bottom: .5rem; padding: .2rem; font-size: .7rem; opacity: .6; transition: opacity .2s; }
   #review-switcher a { padding: .25rem .5rem; }
@@ -839,9 +888,12 @@ def main(argv=None):
         data = json.load(fh)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(render_page(data), encoding="utf-8")
+    (out / "projects").mkdir(exist_ok=True)
+    (out / "index.html").write_text(render_home(data), encoding="utf-8")
+    (out / "projects" / "index.html").write_text(render_projects_page(data), encoding="utf-8")
     (out / "style.css").write_text(CSS, encoding="utf-8")
-    print(f"wrote {out / 'index.html'} and {out / 'style.css'}", file=sys.stderr)
+    for f in ("index.html", "projects/index.html", "style.css"):
+        print(f"wrote {out / f}", file=sys.stderr)
     return 0
 
 
