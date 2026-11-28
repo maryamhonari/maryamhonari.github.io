@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Unity ML-Agents Toolkit"
-description: "Core contributor to Unity's open-source PyTorch toolkit for training agents in game and robotics simulation, used by 19K+ researchers."
+description: "I was a core contributor to Unity's open-source PyTorch toolkit for training agents in game and robotics simulation, used by 19K+ researchers."
 img: assets/img/projects/ml-agents.jpg
 img_alt: "Unity ML-Agents Toolkit banner from the GitHub repository"
 importance: 5
@@ -17,7 +17,7 @@ github: https://github.com/Unity-Technologies/ml-agents
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-Maryam was a core contributor to ML-Agents, Unity's open-source PyTorch toolkit for training agents in game and robotics simulation. The toolkit is used by more than 19,000 researchers across academia and industry. Her work included implementing state-of-the-art reinforcement learning algorithms and building integrations that bring ML-Agents environments to the wider research community.
+I was a core contributor to ML-Agents, Unity's open-source PyTorch toolkit for training agents in game and robotics simulation. The toolkit is used by more than 19,000 researchers across academia and industry. My work included implementing state-of-the-art reinforcement learning algorithms and building integrations that bring ML-Agents environments to the wider research community.
 
 <p class="project-tags">
   <span class="badge project-tag">Reinforcement Learning</span>

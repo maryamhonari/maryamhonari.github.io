@@ -17,7 +17,7 @@ github: https://github.com/maryamhonari/faceRecognition
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-Maryam built an application that recognizes faces in video streams online, implemented in C++ with OpenCV and a Qt GUI. She compared Eigenfaces, Fisherfaces, LBPH and k-nearest-neighbour classifiers across a variety of face datasets.
+I built an application that recognizes faces in video streams online, implemented in C++ with OpenCV and a Qt GUI. I compared Eigenfaces, Fisherfaces, LBPH and k-nearest-neighbour classifiers across a variety of face datasets.
 
 <p class="project-tags">
   <span class="badge project-tag">Computer Vision</span>

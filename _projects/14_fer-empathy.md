@@ -17,7 +17,7 @@ github: https://github.com/maryamhonari/empathy
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-Maryam built a web application that predicts facial emotions in real time. She compared three convolutional neural network architectures, reaching 68.2% accuracy on the FER2013 dataset. The project was built with Keras, TensorFlow and OpenCV.
+I built a web application that predicts facial emotions in real time. I compared three convolutional neural network architectures, reaching 68.2% accuracy on the FER2013 dataset. The project was built with Keras, TensorFlow and OpenCV.
 
 <p class="project-tags">
   <span class="badge project-tag">Computer Vision</span>

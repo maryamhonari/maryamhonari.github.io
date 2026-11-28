@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Decoding Semantic Representations during Phrase Production (M.Sc. Thesis)"
-description: "M.Sc. thesis applying machine learning to MEG data to decode the semantic properties of words before they are spoken."
+description: "My M.Sc. thesis applies machine learning to MEG data to decode the semantic properties of words before they are spoken."
 img: assets/img/projects/msc-thesis.jpg
 img_alt: "Cover graphic for the M.Sc. thesis on decoding word meaning from MEG brain recordings"
 importance: 11

@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Player Embeddings from Game Event Sequences"
-description: "Led pre-training of language models that learn player embeddings from game event sequences, published at an EMNLP 2024 workshop."
+description: "I led pre-training of language models that learn player embeddings from game event sequences, published at an EMNLP 2024 workshop."
 img: assets/img/projects/player-lm.jpg
 img_alt: "Cover graphic for the player-embedding language models paper, showing game events treated as a language"
 importance: 3
@@ -16,7 +16,7 @@ period: "Jul 2023 – Nov 2024"
   <img class="img-fluid rounded z-depth-1" src="{{ page.img | relative_url }}" alt="{{ page.img_alt | escape }}" width="1200" height="675" loading="lazy">
 </figure>
 
-At Microsoft Xbox, Maryam led pre-training of language models that learn player embeddings from sequences of game events, treating player behaviour as a customized language. The models used Longformer and hierarchical transformer architectures, trained with PyTorch DDP. The work was published as a pilot study at the EMNLP 2024 CustomNLP4U workshop.
+At Microsoft Xbox, I led pre-training of language models that learn player embeddings from sequences of game events, treating player behaviour as a customized language. The models used Longformer and hierarchical transformer architectures, trained with PyTorch DDP. The work was published as a pilot study at the EMNLP 2024 CustomNLP4U workshop.
 
 <p class="project-tags">
   <span class="badge project-tag">Language Models</span>
