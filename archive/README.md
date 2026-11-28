@@ -13,4 +13,3 @@ They are kept for future use and are **not deployed**: `_scripts/assemble_site.s
 2. Restore the Jekyll workflow: `mv archive/v1-academic/github-workflow-deploy.yml .github/workflows/deploy.yml`. That's the original 2021 workflow; for current runners use the updated one from git history, commit `CI: build PRs and upload the built site...`.
 3. Remove the V2 output: `index.html`, `projects/`, `publications/`, `cv/`, `404.html`, `assets/css/style.css`.
 4. Build with `bundle install && bundle exec jekyll build`.
-5. Before publishing, note that `v1-academic/assets/pdf/MaryamHonariResume.pdf` (the 2021 resume) contains a phone number. It's excluded in `_config.yml`.

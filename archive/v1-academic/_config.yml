@@ -134,7 +134,6 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
-  - assets/pdf/MaryamHonariResume.pdf # 2021 resume; contains a phone number, superseded by cv_pdf
 keep_files:
   - CNAME
   - .nojekyll
