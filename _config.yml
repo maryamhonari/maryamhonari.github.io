@@ -8,11 +8,11 @@ middle_name:
 last_name: Honari
 email: #you@example.com
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  A simple, whitespace theme for academics. Based on [*folio](https://github.com/bogoli/-folio) design.
+  Maryam Honari, Senior Research Engineer at Apple working on generative vision and foundation models.
+  Research and engineering across image generation, language modeling and reinforcement learning.
 footer_text: >
-  Powered by <a href="http://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
+  Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with the <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-  Photos from <a href="https://unsplash.com" target="_blank">Unsplash</a>.
 
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: 🍃   # the emoji used as the favicon
@@ -54,7 +54,7 @@ github_username: maryamhonari # your GitHub user name
 gitlab_username: # your GitLab user name
 twitter_username: HonariMaryam # your Twitter handle
 linkedin_username: mhonari # your LinkedIn user name
-scholar_userid: F19tG8QAAAAJ&h # your Google Scholar ID
+scholar_userid: F19tG8QAAAAJ # your Google Scholar ID
 orcid_id: # your ORCID ID
 medium_username: # your Medium username
 quora_username: # your Quora username
@@ -66,15 +66,16 @@ keybase_username: # your keybase user name
 wikidata_id: # your wikidata id
 dblp_url: # your DBLP profile url
 stackoverflow_id: #your stackoverflow id
-cv_enable: test # enable Cv icon
+cv_enable: true # enable CV icon (links to cv_pdf)
+cv_pdf: assets/pdf/MaryamHonari_CV.pdf # CV file, linked from the social icons and the cv page
 
 rss_icon: false
 
 contact_note: >
-  Last updated on November 2021.
+  Last updated November 2026.
 
-google_analytics: UA-XXXXXXXXX # out your google-analytics code
-panelbear_analytics: XXXXXXXXX # panelbear analytics site ID
+google_analytics: # your google-analytics code
+panelbear_analytics: # panelbear analytics site ID
 
 # -----------------------------------------------------------------------------
 # Blog
@@ -106,7 +107,7 @@ collections:
     output: true
     permalink: /projects/:path/
 
-news_limit: 5
+news_limit: 7
 
 # -----------------------------------------------------------------------------
 # Jekyll settings
@@ -133,6 +134,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - assets/pdf/MaryamHonariResume.pdf # 2021 resume; contains a phone number, superseded by cv_pdf
 keep_files:
   - CNAME
   - .nojekyll
@@ -184,7 +186,8 @@ jekyll-archives:
 
 scholar:
 
-  last_name: Honari-Jahromi
+  # Both surname forms are matched (and shown in bold) by _layouts/bib.html.
+  last_name: [Honari-Jahromi, Honari]
   first_name: [Maryam, Maryam*, Maryam *]
 
   style: apa

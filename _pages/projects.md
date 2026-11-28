@@ -1,12 +1,12 @@
-<!-- ---
+---
 layout: page
 title: projects
 permalink: /projects/
-description: A growing collection of your cool projects.
+description: Industry, research and academic projects. Select a card for details and links.
 nav: true
-display_categories: [work, fun]
+display_categories: [industry, research, academic]
 horizontal: false
---- -->
+---
 <div class="projects">
   {% if site.enable_project_categories and page.display_categories %}
   <!-- Display categorized projects -->
