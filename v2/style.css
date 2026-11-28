@@ -325,6 +325,11 @@ ul, ol { margin: 0; padding: 0; }
 #review-switcher a { padding: .35rem .75rem; border-radius: 999px; color: var(--muted); text-decoration: none; }
 #review-switcher a:hover { color: var(--text); background: var(--surface-2); }
 #review-switcher a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 640px) {
+  #review-switcher { right: .5rem; bottom: .5rem; padding: .2rem; font-size: .7rem; opacity: .6; transition: opacity .2s; }
+  #review-switcher a { padding: .25rem .5rem; }
+  #review-switcher:hover, #review-switcher:focus-within { opacity: 1; }
+}
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
