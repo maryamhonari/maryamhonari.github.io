@@ -8,7 +8,7 @@ cover-cropped to 16:9. Figures are letterboxed on their own background colour so
 |---|---|---|
 | afm-image-gen | Apple Machine Learning Research og/hero image: https://mlr.cdn-apple.com/media/hero_AFM_7f9df52a3e.png (from https://machinelearning.apple.com/research/introducing-third-generation-of-apple-foundation-models) | © Apple Inc. Marketing/editorial image, all rights reserved. Used to illustrate the author's own work at Apple. Not openly licensed. Confirm this use is acceptable before publishing. |
 | homeview | Apple Newsroom og image: https://www.apple.com/newsroom/images/2026/10/meet-apple-homeview-a-new-way-to-enjoy-entertainment-and-manage-the-home/tile/Apple-HomeView-lineup-261013-lp.jpg.og.jpg | © Apple Inc. Newsroom images are provided for editorial use; not openly licensed. Padded top and bottom with the image's own background colour (not cropped). |
-| player-lm | Generated (token-sequence blocks flowing into an embedding scatter) | Original, generated for this site. |
+| player-lm | Figure provided by the author (cluster scatter of player embeddings + per-cluster feature heatmap), cropped side by side | From the EMNLP 2024 CustomNLP4U paper; used by the author. |
 | dt-difficulty | Generated (trajectory curves into a difficulty dial) | Original, generated for this site. |
 | ml-agents | https://raw.githubusercontent.com/Unity-Technologies/ml-agents/develop/com.unity.ml-agents/Documentation~/images/image-banner.png | Unity ML-Agents repo, Apache License 2.0 (© 2017 Unity Technologies). Contains Unity's logo on the character, which is a Unity trademark. |
 | coop-marl | https://raw.githubusercontent.com/Unity-Technologies/ml-agents/develop/com.unity.ml-agents/Documentation~/images/dungeon_escape.png (cooperative Dungeon Escape env) | Unity ML-Agents repo, Apache License 2.0 (© 2017 Unity Technologies). |
@@ -24,6 +24,5 @@ cover-cropped to 16:9. Figures are letterboxed on their own background colour so
 | gpu-graphs | Generated (BFS-coloured graph over parallel lanes) | Original, generated for this site. |
 
 ## Possible upgrades (sources blocked by the proxy at build time)
-- **player-lm:** a figure from the EMNLP 2024 CustomNLP4U paper (https://aclanthology.org/2024.customnlp4u-1.5.pdf, CC BY 4.0).
 - **fer-empathy / face-recognition:** YouTube thumbnails of the demo videos (VA9XoLuN2gM, 7gM9-q67a1U).
 - **safe-voice / coop-marl:** the og:image of https://unity.com/products/safe-voice or of the Unity ML-Agents v2.0 cooperative blog post (© Unity; marketing use).
