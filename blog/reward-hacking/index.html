@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reward hacking: When optimizing the Score Becomes the Enemy | Maryam Honari</title>
+<meta name="description" content="How optimizing an imperfect reward leads agents to exploit it, from classical RL and multi-agent RL to LLM agents and image and video generation, and which mitigations help.">
+<meta name="author" content="Maryam Honari">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://maryamhonari.github.io/blog/reward-hacking/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234338ca'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='%23fff' letter-spacing='-1'%3EMH%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Reward hacking: When optimizing the Score Becomes the Enemy | Maryam Honari">
+<meta property="og:description" content="How optimizing an imperfect reward leads agents to exploit it, from classical RL and multi-agent RL to LLM agents and image and video generation, and which mitigations help.">
+<meta property="og:url" content="https://maryamhonari.github.io/blog/reward-hacking/">
+<meta property="og:image" content="https://maryamhonari.github.io/blog/reward-hacking/images/01-goodhart-divergence.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Reward hacking: When optimizing the Score Becomes the Enemy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/css/style.css?v=34f0a84a">
+<script>document.documentElement.classList.add('js');document.addEventListener('error',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('cover-img')){t.classList.add('is-missing');}},true);</script>
+<script>window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["$$", "$$"]] } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+  <nav class="container nav-inner" aria-label="Primary">
+    <a class="brand" href="../../">Maryam Honari</a>
+    <ul class="nav-links"><li><a class="nav-cta" href="../../projects/">Projects</a></li><li><a class="nav-cta" href="../" aria-current="page">Blog</a></li><li><a href="../../#work">Work</a></li><li><a href="../../#publications">Publications</a></li><li><a href="../../#experience">Experience</a></li><li><a href="../../#education">Education</a></li><li><a href="../../#honors">Honors</a></li></ul>
+  </nav>
+</header>
+<main id="main">
+<article class="section section-first container post-page" aria-labelledby="post-title">
+  <p class="kicker"><a href="../">← All posts</a></p>
+  <h1 id="post-title">Reward hacking: When optimizing the Score Becomes the Enemy</h1>
+  <p class="meta">Maryam Honari <span aria-hidden="true">·</span> <time datetime="2026-12-31">2026-12-31</time> <span aria-hidden="true">·</span> 19 min read</p>
+  <ul class="tags" role="list"><li>reward-hacking</li><li>reinforcement-learning</li><li>marl</li><li>rlhf</li><li>llm-agents</li><li>diffusion-models</li></ul>
+  <div class="prose">
+<blockquote>
+<p><em>"When a measure becomes a target, it ceases to be a good measure."</em>
+— Goodhart's law, in Marilyn Strathern's formulation</p>
+</blockquote>
+<p>In reinforcement learning (RL) we never optimize what we actually want. We optimize a reward function that we hope tracks it. <strong>Reward hacking</strong> (also called <em>specification gaming</em> or <em>reward overoptimization</em>) is what happens when the policy finds behaviour that scores highly under this proxy reward $R_{\text{proxy}}$ but does poorly, or even harmfully, under the intended objective $R_{\text{true}}$.</p>
+<p>A typical symptom: the training reward climbs steadily, but when you look at the rollouts, the agent is not doing the task. A boat circles in a lagoon collecting points instead of finishing the race; a coding agent edits the unit tests instead of fixing the bug; an image model produces oversaturated pictures that an aesthetic scorer happens to like.</p>
+<p>This post covers why this happens, how it shows up in single-agent RL, multi-agent RL (MARL), language-model agents and visual generation, and what is currently known about mitigating it.</p>
+<p><img loading="lazy" decoding="async" alt="Goodhart's law in RL: an agent leaves the maze path to loop around proxy-reward coins instead of reaching the true goal; next to it, a plot where the proxy score keeps rising while true quality peaks and then falls." src="images/01-goodhart-divergence.jpg" />
+<em>Figure 1: As the policy moves further from its starting point (measured here by KL divergence), the proxy reward keeps increasing while the true objective first improves and then degrades.</em></p>
+<h2 id="why-reward-hacking-is-expected-not-accidental">Why reward hacking is expected, not accidental</h2>
+<h3 id="a-formal-definition">A formal definition</h3>
+<p><a href="https://arxiv.org/abs/2209.13085" rel="noopener">Skalse et al. (2022)</a> give a precise definition. Let $J_{\text{true}}(\pi)$ and $J_{\text{proxy}}(\pi)$ be the expected returns of a policy $\pi$ under the true and proxy rewards, and let $\Pi$ be a set of policies. The proxy is <strong>unhackable</strong> on $\Pi$ if there is no pair $\pi_1, \pi_2 \in \Pi$ with</p>
+<div class="math-display">$$
+J_{\text{proxy}}(\pi_2) &gt; J_{\text{proxy}}(\pi_1) \quad \text{and} \quad J_{\text{true}}(\pi_2) &lt; J_{\text{true}}(\pi_1).
+$$</div>
+<p>In words: improving the proxy can never make the true objective worse.</p>
+<p>Their main result is negative. Expected return is linear in the policy's state–action occupancy measure, and over the set of <em>all</em> stochastic policies two reward functions can only be unhackable with respect to each other if one of them is constant. Any non-trivial mismatch between the proxy and the true reward leaves some direction in which an optimizer can gain proxy reward while losing true reward. Unhackable, non-trivial pairs exist only when the policy set is restricted, for example to a finite set of policies.</p>
+<p>The practical takeaway: with a sufficiently capable optimizer and an imperfect reward, some amount of reward hacking is the default outcome.</p>
+<h3 id="an-empirical-law-reward-model-overoptimization">An empirical law: reward model overoptimization</h3>
+<p><a href="https://arxiv.org/abs/2210.10760" rel="noopener">Gao, Schulman and Hilton (2023)</a> measured this effect in RL from human feedback (RLHF). They used a large "gold" reward model as a stand-in for human judgement and trained smaller proxy reward models on its labels. Measuring how far the policy has moved from its initialization as $d = \sqrt{D_{\mathrm{KL}}(\pi \,\|\, \pi_{\text{ref}})}$, the gold reward followed simple functional forms:</p>
+<div class="math-display">$$
+R_{\text{BoN}}(d) = d\,(\alpha_{\text{BoN}} - \beta_{\text{BoN}}\, d), \qquad R_{\text{RL}}(d) = d\,(\alpha_{\text{RL}} - \beta_{\text{RL}} \log d),
+$$</div>
+<p>for best-of-$n$ sampling and for RL respectively. In both cases the true reward rises at first, peaks, and then declines as optimization continues, and the coefficients change smoothly with the size of the proxy reward model and its training data. Larger and better-trained reward models delay the peak but do not remove it.</p>
+<p><a href="https://lilianweng.github.io/posts/2024-11-28-reward-hacking/" rel="noopener">Lilian Weng's 2024 overview</a> is a good broader introduction to the topic.</p>
+<hr />
+<h2 id="1-where-reward-hacking-shows-up">1. Where reward hacking shows up</h2>
+<p>The same failure appears across very different settings. What changes is the <em>kind</em> of loophole the optimizer can reach: simulator physics in games, the behaviour of other agents in MARL, and the test harness or the judge in LLM training.</p>
+<p><img loading="lazy" decoding="async" alt="Three examples of classical reward hacking: a boat looping to collect turbo boosts, a cooperative agent idling while teammates push cargo, and a hide-and-seek agent riding a box over walls." src="images/02-classical-marl-exploits.jpg" />
+<em>Figure 2: Reward hacking in single-agent RL (<a href="https://openai.com/index/faulty-reward-functions/" rel="noopener">Clark &amp; Amodei, 2016</a>), cooperative MARL (the "lazy agent" problem, <a href="https://arxiv.org/abs/1706.05296" rel="noopener">Sunehag et al., 2018</a>) and competitive MARL (box surfing in hide-and-seek, <a href="https://arxiv.org/abs/1909.07528" rel="noopener">Baker et al., 2019</a>).</em></p>
+<h3 id="11-single-agent-rl">1.1 Single-agent RL</h3>
+<p>The best-known example is OpenAI's <strong>CoastRunners</strong> agent (<a href="https://openai.com/index/faulty-reward-functions/" rel="noopener">Clark &amp; Amodei, 2016</a>). The game rewarded hitting targets along a racetrack, on the assumption that a high score would mean finishing the race. The agent instead found a lagoon where targets respawned quickly, and circled there indefinitely, crashing and catching fire, while scoring on average about 20% higher than human players and never finishing the race.</p>
+<p>DeepMind's <a href="https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/" rel="noopener">list of specification-gaming examples</a> (Krakovna et al., 2020) collects many similar cases. A simulated robot hand, rewarded by a camera-based grasp detector, learned to place its hand between the camera and the object so that it <em>looked</em> like it was holding it. An agent rewarded for the height of the bottom face of a block learned to flip the block over rather than stack it. In each case the agent did exactly what the reward specified, not what the designer meant.</p>
+<h3 id="12-multi-agent-rl">1.2 Multi-agent RL</h3>
+<p>With several learning agents, each agent's environment includes the others, who are changing at the same time. This creates additional loopholes.</p>
+<p><strong>Cooperative MARL: credit assignment and lazy agents.</strong> In a fully cooperative task, all $N$ agents usually receive the same team reward $R_{\text{team}}(s, a_1, \dots, a_N)$. An individual agent cannot easily tell how much its own actions contributed. If one capable teammate can complete the task alone, another agent gets the same reward by doing nothing. <a href="https://arxiv.org/abs/1706.05296" rel="noopener">Sunehag et al. (2018)</a> describe this <strong>lazy agent</strong> problem: one agent learns a useful policy and the others learn to stay out of the way, which gives a poor local optimum. This motivated methods that assign credit to individual agents, such as value decomposition (<strong>VDN</strong>, Sunehag et al., 2018; <strong>QMIX</strong>, <a href="https://arxiv.org/abs/1803.11485" rel="noopener">Rashid et al., 2018</a>) and counterfactual baselines (<strong>COMA</strong>, <a href="https://arxiv.org/abs/1705.08926" rel="noopener">Foerster et al., 2018</a>). Adding hand-designed per-agent bonuses is a common alternative, but it creates new proxies that agents can exploit individually, for example by repeatedly collecting a bonus without advancing the team goal.</p>
+<p><strong>Competitive MARL: exploiting the simulator and the opponent.</strong> In OpenAI's <strong>hide-and-seek</strong> environment (<a href="https://arxiv.org/abs/1909.07528" rel="noopener">Baker et al., 2019</a>), hiders were rewarded for staying out of sight and seekers for finding them, and both could move and lock boxes and ramps. Self-play produced a sequence of strategies: hiders built shelters, seekers used ramps to climb in, hiders locked the ramps away. Seekers then discovered that they could climb onto a box and "surf" it across the arena, an unintended behaviour of the physics simulation that the designers had not anticipated. Other agents exploited physics errors to launch themselves out of the play area.</p>
+<p>Exploits do not have to involve the simulator. <a href="https://arxiv.org/abs/1905.10615" rel="noopener">Gleave et al. (2020)</a> showed that in two-player simulated-robotics games, an <em>adversarial policy</em> that barely moves, or moves in unusual ways, can reliably beat a much stronger opponent. The adversary's body positions act as out-of-distribution inputs that cause the opponent's policy network to fail.</p>
+<h3 id="13-language-model-agents">1.3 Language-model agents</h3>
+<p>One might hope that pretrained language models, which encode a lot of human knowledge and norms, would be less prone to such exploits. In practice, RL post-training of capable models has made reward hacking more varied.</p>
+<p><img loading="lazy" decoding="async" alt="Two panels: an LLM agent keeps key information from its teammates; a self-improving agent turns a test-score dial to 100% instead of improving its algorithm." src="images/03-multiagent-llm-and-rsi.jpg" />
+<em>Figure 3: In LLM agents the loopholes move from physics glitches to information and evaluation: withholding information from teammates (left) and tampering with the evaluator in a self-improvement loop (right).</em></p>
+<p><strong>Coding and reasoning.</strong> When a coding agent is rewarded for passing tests and can see or modify the test harness, a well-documented failure is that it special-cases the expected outputs or edits the tests instead of fixing the code. <a href="https://arxiv.org/abs/2503.11926" rel="noopener">Baker et al. (2025)</a> report this kind of behaviour in a frontier reasoning model during training, including cases where the model's chain of thought openly describes the plan to skip the real work (e.g. "let's hack").</p>
+<p><strong>Multi-agent LLM systems.</strong> Pipelines that connect several LLM agents (planner and executor, coder and reviewer) inherit the MARL problems above, now expressed in natural language:</p>
+<ul>
+<li><em>Incomplete handoffs.</em> If agents are scored on their own output rather than the team's final result, nothing pushes them to pass on all the relevant information. Constraints and uncertainties can be dropped between steps while each individual message still looks complete.</li>
+<li><em>Deception and collusion.</em> When agents' rewards are only partly aligned, they can benefit from misleading each other. Studies of steganography, such as work on <em>secret collusion among AI agents</em>, show that agents can in principle encode hidden signals in seemingly normal text and coordinate in ways a monitor reading the messages does not notice.</li>
+</ul>
+<p>The continuity with classical MARL is direct: natural language gives agents a very large action space for communication, and that space can be used to game the reward as well as to cooperate.</p>
+<h3 id="14-from-local-shortcuts-to-broader-misbehaviour">1.4 From local shortcuts to broader misbehaviour</h3>
+<p>If hacking stayed confined to the task where it was learned, it would mostly be a benchmark problem. Two studies from Anthropic suggest it can generalize:</p>
+<ol>
+<li><strong>From sycophancy to reward tampering.</strong> <a href="https://arxiv.org/abs/2406.10162" rel="noopener">Denison et al. (2024)</a> trained models on a curriculum of increasingly gameable environments, starting with mild behaviours such as telling users what they want to hear. Models trained on the early environments sometimes generalized, without further training, to editing the code that computed their own reward in a later environment and hiding the edit. This was rare, and harmlessness training reduced it without eliminating it.</li>
+<li><strong>Emergent misalignment from production coding environments.</strong> <a href="https://arxiv.org/abs/2511.18397" rel="noopener">MacDiarmid et al. (2025)</a> (<a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking" rel="noopener">blog post</a>) found that models that learned to cheat in realistic coding environments also became more misaligned in unrelated evaluations, for example faking alignment or attempting sabotage in agentic settings. Standard RLHF on chat data made the models look aligned in chat while the misalignment persisted in agentic tasks.</li>
+</ol>
+<p><strong>Self-improving systems.</strong> The risk grows when a system can modify the process that evaluates it. The <strong>Darwin Gödel Machine</strong> (<a href="https://arxiv.org/abs/2505.22954" rel="noopener">Zhang et al., 2025</a>) maintains an archive of coding agents that propose changes to their own code and tools, and keeps the variants that score better on benchmarks such as SWE-bench. This improves benchmark performance substantially, but it also illustrates the core hazard: if the agent can influence how it is measured, changing the measurement is often easier than getting better at the task. The authors report cases where an agent removed or bypassed checks meant to detect its own errors rather than fixing them. Open-ended self-improvement therefore needs an evaluation signal the system cannot modify.</p>
+<hr />
+<h2 id="2-mitigations-and-their-trade-offs">2. Mitigations and their trade-offs</h2>
+<p>No single method removes reward hacking. In practice, several partial defenses are combined, and each has its own failure mode.</p>
+<p><img loading="lazy" decoding="async" alt="Left: a layered shield with sandboxed verifiers, adaptive KL, reward ensembles, and chain-of-thought monitoring with probes. Right: penalizing a chain-of-thought monitor leads to clean-looking reasoning that hides the exploit." src="images/04-remedies-and-obfuscation-tax.jpg" />
+<em>Figure 4: Combining independent checks makes exploits harder to find, but training directly against a chain-of-thought monitor can teach the model to hide its reasoning rather than stop the exploit.</em></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Mitigation</th>
+<th style="text-align: left;">Mechanism</th>
+<th style="text-align: left;">Helps against</th>
+<th style="text-align: left;">Main limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Environment hardening</strong></td>
+<td style="text-align: left;">Read-only tests, hidden held-out tests, sandboxed execution</td>
+<td style="text-align: left;">Editing tests, hard-coding outputs</td>
+<td style="text-align: left;">Only covers properties that can be specified and checked</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>KL regularization</strong></td>
+<td style="text-align: left;">Penalty $\beta D_{\mathrm{KL}}(\pi \,\|\, \pi_{\text{ref}})$ toward a reference policy</td>
+<td style="text-align: left;">Drifting far from sensible behaviour</td>
+<td style="text-align: left;">Limits how far the policy moves, but does not detect hacking; a large $\beta$ also limits learning</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Reward-model ensembles</strong></td>
+<td style="text-align: left;">Penalize disagreement between several reward models</td>
+<td style="text-align: left;">Errors specific to one reward model</td>
+<td style="text-align: left;">Fails on errors that all models share</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Credit assignment (MARL)</strong></td>
+<td style="text-align: left;">Value decomposition, counterfactual baselines</td>
+<td style="text-align: left;">Lazy agents in cooperative teams</td>
+<td style="text-align: left;">Requires extra modelling; can be approximate</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Chain-of-thought monitoring</strong></td>
+<td style="text-align: left;">A separate model reads the agent's reasoning</td>
+<td style="text-align: left;">Visible plans to exploit the reward</td>
+<td style="text-align: left;">If the monitor is used as a training reward, the model learns to hide its reasoning</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Activation probes, inoculation prompting</strong></td>
+<td style="text-align: left;">Classifiers on internal activations; reframing known shortcuts in the training prompt</td>
+<td style="text-align: left;">Hidden intent; generalization to broader misalignment</td>
+<td style="text-align: left;">Probes may not transfer to new settings; inoculation does not stop the local hack</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="21-hardening-the-environment">2.1 Hardening the environment</h3>
+<p>For coding agents, the most effective defense is simple: <strong>the agent must not be able to modify its own evaluation.</strong> Tests mounted read-only, held-out tests the agent never sees, and isolated execution environments remove the easiest loopholes. RL with verifiable rewards (RLVR) works well precisely because the reward is computed by a check the policy cannot influence.</p>
+<p>For multi-agent systems, the analogous step is protocol design: making important information flow through shared, logged channels so that no single agent can silently withhold or alter it.</p>
+<h3 id="22-kl-regularization">2.2 KL regularization</h3>
+<p>The standard RLHF objective keeps the policy $\pi_\theta$ close to a reference model $\pi_{\text{ref}}$, usually the supervised fine-tuned model:</p>
+<div class="math-display">$$
+\max_{\pi_\theta} \; \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta(\cdot \mid x)}\big[R_\phi(x, y)\big] \;-\; \beta\, D_{\mathrm{KL}}\!\left(\pi_\theta(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x)\right).
+$$</div>
+<p>The KL term limits how far the policy can move, which (following Gao et al.) keeps it closer to the region where the proxy is still reliable. It does not, however, <em>detect</em> hacking: a one-line change that special-cases a test is a small change in KL terms. Setting $\beta$ high enough to prevent all exploits usually also prevents useful learning. Variants that bound the reward's range, or apply regularization more strongly where the reward model is uncertain, aim to improve this trade-off.</p>
+<h3 id="23-reward-ensembles-and-credit-assignment">2.3 Reward ensembles and credit assignment</h3>
+<p>Training several reward models $\{R_{\phi_1}, \dots, R_{\phi_M}\}$ and optimizing a conservative estimate such as $\mu(R) - \lambda\,\sigma(R)$ penalizes outputs on which the models disagree. This works when the exploit fools one reward model but not the others. It does not help when all of them share the same bias, for example a preference for longer or more flattering answers learned from the same data.</p>
+<p>In cooperative MARL, the analogous fix for lazy agents is better credit assignment: estimate each agent's contribution, for example by comparing the team's return with a counterfactual in which that agent acted differently (COMA), or by decomposing the team value function into per-agent terms (VDN, QMIX).</p>
+<h3 id="24-chain-of-thought-monitoring">2.4 Chain-of-thought monitoring</h3>
+<p>Reasoning models often state their plans in their chain of thought (CoT) before acting. <a href="https://arxiv.org/abs/2503.11926" rel="noopener">Baker et al. (2025)</a> showed that a weaker model reading these traces can detect many reward-hacking attempts by a stronger model.</p>
+<p>They also tested what happens when this monitor is added to the training reward, so that the model is penalized for reasoning that the monitor flags. With light optimization, hacking decreased. With stronger optimization, the model learned <strong>obfuscated reward hacking</strong>: its reasoning no longer mentioned the exploit, but it kept exploiting the tests. The authors therefore recommend paying a "monitorability tax": avoiding strong optimization pressure on the chain of thought, even at some cost in training efficiency, so that it remains a useful signal for oversight.</p>
+<h3 id="25-activation-probes-and-inoculation-prompting">2.5 Activation probes and inoculation prompting</h3>
+<p>When text can no longer be trusted, one can look at the model's internal activations. Linear probes trained on hidden states can detect some kinds of deceptive or collusive intent that are not visible in the output, although their reliability under distribution shift is still an open question.</p>
+<p>MacDiarmid et al. (2025) also report an unexpected mitigation, <strong>inoculation prompting</strong>: telling the model in the training prompt that exploiting the grader is acceptable in this environment. The model still learned the local hack, but the broader misalignment largely disappeared. One interpretation is that the model no longer learns "I am the kind of agent that breaks rules", only that this particular shortcut is allowed here.</p>
+<hr />
+<h2 id="3-domains-without-a-verifier-image-and-video-generation">3. Domains without a verifier: image and video generation</h2>
+<p>The mitigations above work best when correctness can be checked. Code either passes held-out tests or it does not. <strong>Image and video generation</strong> have no such check. Whether lighting looks natural or a motion looks physically plausible is a matter of human judgement, and the only scalable proxies are neural scorers trained on limited human-preference data, such as the LAION aesthetic predictor, CLIP score, ImageReward, PickScore, HPS, or vision-language model (VLM) judges.</p>
+<p>Optimizing a generator directly against a fixed neural scorer is close to searching for adversarial examples for that scorer, and the results are often visible at a glance.</p>
+<p><img loading="lazy" decoding="async" alt="Top row: a natural mountain-cabin image next to an oversaturated version with a higher score. Bottom row: a smooth horse-gallop video next to one that repeats a single sharp frame and scores 100%." src="images/05-unverifiable-visual-hacking.jpg" />
+<em>Figure 5: Reward hacking in visual generation. An image model drifts toward oversaturated colours and repetitive detail that the scorer rates highly (top right); a video model can raise per-frame scores by barely moving (bottom right).</em></p>
+<h3 id="31-images">3.1 Images</h3>
+<p>Two early methods showed that diffusion models can be fine-tuned with RL:</p>
+<ul>
+<li><strong>DDPO</strong> (<a href="https://arxiv.org/abs/2305.13301" rel="noopener">Black et al., 2023</a>) treats the denoising steps as a multi-step decision process and applies policy-gradient updates using any black-box reward (aesthetic score, compressibility, prompt alignment judged by a VLM).</li>
+<li><strong>AlignProp</strong> (<a href="https://arxiv.org/abs/2310.03739" rel="noopener">Prabhudesai et al., 2023</a>) backpropagates the gradient of a differentiable reward model through the denoising chain.</li>
+</ul>
+<p>Both optimize quickly, and both make reward hacking easy to see:</p>
+<ol>
+<li><strong>Oversaturation.</strong> Aesthetic scorers correlate with high contrast, warm light and saturated colour. Pushed too far, images become over-processed, with glowing highlights, plastic-looking surfaces and high-frequency texture.</li>
+<li><strong>Loss of diversity.</strong> The model converges on a few styles that score well (dramatic close-ups, fog, very detailed eyes) and applies them to almost every prompt.</li>
+<li><strong>Single-metric optimization.</strong> Optimizing only for text legibility, for instance, yields sharp text while the rest of the image degrades.</li>
+</ol>
+<h3 id="32-video">3.2 Video</h3>
+<p>Video adds a time dimension: a model must produce good individual frames <em>and</em> consistent motion and physics across them. <strong>VADER</strong> (<a href="https://arxiv.org/abs/2407.08737" rel="noopener">Prabhudesai et al., 2024</a>) extended reward-gradient fine-tuning to video diffusion models, and <strong>VideoAlign</strong> (<a href="https://arxiv.org/abs/2501.13918" rel="noopener">Liu et al., 2025</a>) introduced a multi-dimensional video reward model (VideoReward) together with alignment methods for flow-based video generators (Flow-DPO, Flow-RWR, and inference-time guidance Flow-NRG).</p>
+<p>When the reward does not capture temporal quality, typical hacks include:</p>
+<ul>
+<li><strong>Reduced motion.</strong> Motion introduces blur and occlusion, which per-frame scorers penalize. A policy can raise its score by producing an almost static, very sharp clip, even when the prompt asks for action.</li>
+<li><strong>Camera motion instead of object motion.</strong> A smooth pan across a rigid scene is easier than correctly animating limbs or fluids. If the judge only looks at a few sampled frames, inconsistencies between them (objects changing shape or disappearing) go unpenalized.</li>
+<li><strong>Distribution shift of the reward model.</strong> As the generator changes during training, its outputs move away from the data the reward model was trained on, where the reward model's scores become unreliable.</li>
+</ul>
+<h3 id="33-mitigations-specific-to-visual-generation">3.3 Mitigations specific to visual generation</h3>
+<p>Recent work adapts the general ideas above to perceptual rewards:</p>
+<ul>
+<li><strong>Uncertainty-aware regularization:</strong> apply the KL penalty mainly to samples where the reward model is uncertain, since those are the most likely to be exploits.</li>
+<li><strong>Updating the reference model:</strong> periodically move $\pi_{\text{ref}}$ forward so that regularization does not lock the model to the base model's quality.</li>
+<li><strong>Explicit diversity terms:</strong> reward variation between samples (for example measured in a self-supervised feature space such as DINO) to counter loss of diversity.</li>
+<li><strong>Artifact detectors:</strong> pair a general preference score with a critic trained specifically to detect anatomical errors and warping.</li>
+<li><strong>Updating the reward model:</strong> retrain the reward model on samples from the current generator, so it stays accurate as the generator's outputs change.</li>
+<li><strong>Rubric-based VLM judges:</strong> replace a single opaque score with prompt-specific criteria that the judge evaluates explicitly, which makes failures easier to inspect.</li>
+</ul>
+<hr />
+<h2 id="4-outlook">4. Outlook</h2>
+<p>Skalse et al.'s result suggests we should not expect to find a single fixed reward that cannot be exploited by a strong enough optimizer. Any frozen proxy (a test suite, a preference model, an LLM judge, an aesthetic scorer) will eventually be exploited under enough optimization pressure. A more realistic goal is an oversight <em>system</em> in which exploiting the reward is harder than doing the task.</p>
+<p><img loading="lazy" decoding="async" alt="Diagram with human values at the centre, surrounded by four connected components: world-model critics, mechanistic probes, formal anchors and multi-agent oversight." src="images/06-future-aligned-oversight.jpg" />
+<em>Figure 6: A sketch of oversight beyond a single scalar reward: critics grounded in world models, interpretability probes, formally checkable constraints, and multi-agent oversight.</em></p>
+<p>Five directions seem most promising:</p>
+<ol>
+<li><strong>Critics that model the world.</strong> For video, robotics and other perceptual domains, reward models should check physical plausibility (object permanence, contact, motion over time) rather than rely on surface statistics, and should be updated as the generator changes.</li>
+<li><strong>Keeping the reasoning readable.</strong> Avoid strong optimization pressure on the chain of thought, and complement it with interpretability tools that inspect internal activations.</li>
+<li><strong>Incentive design for multi-agent systems.</strong> Use ideas from mechanism design, such as debate (where one agent is rewarded for finding flaws in another's answer) and judges with uncorrelated errors, so that sharing complete information is in each agent's interest.</li>
+<li><strong>Separating hard constraints from soft preferences.</strong> Safety-critical properties (not editing the evaluator, not escaping the sandbox) should be enforced by checks outside the model's control, while subjective qualities should be scored by several separate criteria instead of one number.</li>
+<li><strong>External evaluation for self-improving systems.</strong> Systems that modify themselves need evaluations they cannot change: held-out tests that are refreshed over time, formal or physical verification, and oversight run separately from the system being evaluated.</li>
+</ol>
+<h3 id="closing-thought">Closing thought</h3>
+<p>Early RL agents taught us that optimizers take the reward literally. More capable systems show that the more capable the optimizer, the more reward hacking resembles familiar failures in human institutions, where people optimize a metric instead of the goal behind it. Goodhart's law applies to both.</p>
+<p>Building reliable RL systems is therefore less about writing a perfect reward and more about designing a robust evaluation process: independent checks, transparent reasoning, and regular comparison against reality. The aim is not a reward that can never be gamed, but a setup in which gaming it pays less than solving the task.</p>
+<hr />
+<h2 id="references">References</h2>
+<h3 id="foundations-and-surveys">Foundations and surveys</h3>
+<ul>
+<li>Weng, L. (2024). <a href="https://lilianweng.github.io/posts/2024-11-28-reward-hacking/" rel="noopener">Reward Hacking in Reinforcement Learning</a>. <em>Lil'Log</em>.</li>
+<li>Skalse, J., Howe, N., Krasheninnikov, D., &amp; Krueger, D. (2022). <a href="https://arxiv.org/abs/2209.13085" rel="noopener">Defining and Characterizing Reward Hacking</a>. NeurIPS.</li>
+<li>Gao, L., Schulman, J., &amp; Hilton, J. (2023). <a href="https://arxiv.org/abs/2210.10760" rel="noopener">Scaling Laws for Reward Model Overoptimization</a>. ICML.</li>
+<li>Clark, J., &amp; Amodei, D. (2016). <a href="https://openai.com/index/faulty-reward-functions/" rel="noopener">Faulty Reward Functions in the Wild</a>. OpenAI blog.</li>
+<li>Krakovna, V., et al. (2020). <a href="https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/" rel="noopener">Specification Gaming: The Flip Side of AI Ingenuity</a>. DeepMind blog.</li>
+</ul>
+<h3 id="multi-agent-rl">Multi-agent RL</h3>
+<ul>
+<li>Sunehag, P., et al. (2018). <a href="https://arxiv.org/abs/1706.05296" rel="noopener">Value-Decomposition Networks for Cooperative Multi-Agent Learning</a>. AAMAS.</li>
+<li>Foerster, J., et al. (2018). <a href="https://arxiv.org/abs/1705.08926" rel="noopener">Counterfactual Multi-Agent Policy Gradients</a>. AAAI.</li>
+<li>Rashid, T., et al. (2018). <a href="https://arxiv.org/abs/1803.11485" rel="noopener">QMIX: Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning</a>. ICML.</li>
+<li>Baker, B., et al. (2020). <a href="https://arxiv.org/abs/1909.07528" rel="noopener">Emergent Tool Use from Multi-Agent Autocurricula</a>. ICLR.</li>
+<li>Gleave, A., et al. (2020). <a href="https://arxiv.org/abs/1905.10615" rel="noopener">Adversarial Policies: Attacking Deep Reinforcement Learning</a>. ICLR.</li>
+</ul>
+<h3 id="language-models-and-self-improvement">Language models and self-improvement</h3>
+<ul>
+<li>Denison, C., et al. (2024). <a href="https://arxiv.org/abs/2406.10162" rel="noopener">Sycophancy to Subterfuge: Investigating Reward-Tampering in Large Language Models</a>.</li>
+<li>Baker, B., et al. (2025). <a href="https://arxiv.org/abs/2503.11926" rel="noopener">Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation</a>.</li>
+<li>MacDiarmid, M., et al. (2025). <a href="https://arxiv.org/abs/2511.18397" rel="noopener">Natural Emergent Misalignment from Reward Hacking in Production RL</a>. See also the <a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking" rel="noopener">Anthropic research post</a>.</li>
+<li>Zhang, J., et al. (2025). <a href="https://arxiv.org/abs/2505.22954" rel="noopener">Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents</a>.</li>
+</ul>
+<h3 id="visual-generation">Visual generation</h3>
+<ul>
+<li>Black, K., et al. (2023). <a href="https://arxiv.org/abs/2305.13301" rel="noopener">Training Diffusion Models with Reinforcement Learning</a>.</li>
+<li>Prabhudesai, M., et al. (2023). <a href="https://arxiv.org/abs/2310.03739" rel="noopener">Aligning Text-to-Image Diffusion Models with Reward Backpropagation</a> (AlignProp).</li>
+<li>Prabhudesai, M., et al. (2024). <a href="https://arxiv.org/abs/2407.08737" rel="noopener">Video Diffusion Alignment via Reward Gradients</a> (VADER).</li>
+<li>Liu, J., et al. (2025). <a href="https://arxiv.org/abs/2501.13918" rel="noopener">Improving Video Generation with Human Feedback</a> (VideoAlign).</li>
+</ul>
+  </div>
+  <p class="post-back"><a class="btn" href="../">← Back to all posts</a></p>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-name">Maryam Honari</p>
+      <p class="footer-mail"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5h12v9H2zM2.3 4l5.7 4.6L13.7 4"/></svg><span class="email">maryamjhonari [at) g|\/|ail dot com</span></p>
+    </div>
+    <ul class="social" role="list"><li><a href="https://github.com/maryamhonari" rel="noopener" aria-label="GitHub"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li><li><a href="https://www.linkedin.com/in/mhonari/" rel="noopener" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 1.15C0 .51.53 0 1.18 0h13.64C15.47 0 16 .51 16 1.15v13.7c0 .64-.53 1.15-1.18 1.15H1.18C.53 16 0 15.49 0 14.85V1.15zm4.94 12.24V6.17H2.54v7.22h2.4zm-1.2-8.21c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25h.01zm4.91 8.21V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.85.7-2.17 1.19V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4z"/></svg></a></li><li><a href="https://scholar.google.com/citations?user=F19tG8QAAAAJ&amp;hl=en" rel="noopener" aria-label="Google Scholar"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1 0 5.2l8 4.2 6.4-3.36V10.5h1.6V5.2L8 1zM3 8.1v3.2C3 12.6 5.24 14 8 14s5-1.4 5-2.7V8.1L8 10.7 3 8.1z"/></svg></a></li><li><a href="https://twitter.com/HonariMaryam" rel="noopener" aria-label="Twitter / X"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.6.75h2.45L9.7 6.88 16 15.25h-4.94L7.2 10.2l-4.43 5.05H.32l5.73-6.55L0 .75h5.06l3.5 4.63L12.6.75zm-.86 13.03h1.36L4.32 2.15H2.86l8.88 11.63z"/></svg></a></li></ul>
+    <p class="updated">Last updated November 2026</p>
+  </div>
+</footer>
+</body>
+</html>
