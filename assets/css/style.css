@@ -308,6 +308,38 @@ ul, ol { margin: 0; padding: 0; }
 .skill-group h3 { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: .5rem; }
 .skills .tags li { background: var(--surface); }
 
+/* ---------- blog ---------- */
+.posts { list-style: none; border-top: 1px solid var(--border); }
+.post { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+.post .meta { color: var(--muted); font-size: .9rem; }
+.post-title { font-size: 1.2rem; margin: .25rem 0 .4rem; }
+.post-title a { color: var(--text); text-decoration: none; }
+.post-title a:hover { color: var(--accent); text-decoration: underline; }
+.post-summary { color: var(--muted); max-width: 70ch; }
+.post .tags { margin-top: .6rem; }
+.post-page { max-width: 46rem; }
+.post-page h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; margin: .4rem 0 .6rem; }
+.post-page > .meta { color: var(--muted); margin-bottom: .6rem; }
+.prose { margin-top: 2rem; line-height: 1.75; }
+.prose > * + * { margin-top: 1.1rem; }
+.prose h2 { font-size: 1.5rem; margin-top: 2.6rem; }
+.prose h3 { font-size: 1.2rem; margin-top: 2rem; }
+.prose h4 { font-size: 1.05rem; margin-top: 1.6rem; }
+.prose ul, .prose ol { padding-left: 1.4rem; }
+.prose li + li { margin-top: .4rem; }
+.prose img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 1rem; }
+.prose p:has(> img) + p > em:only-child { display: block; color: var(--muted); font-size: .9rem; margin-top: -.4rem; }
+.prose blockquote { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1rem; color: var(--muted); }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+.prose code { font-size: .88em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+.prose pre { overflow-x: auto; background: var(--surface-2); padding: 1rem; border-radius: 8px; }
+.prose .math-display { overflow-x: auto; }
+.prose .table-wrap { overflow-x: auto; }
+.prose table { border-collapse: collapse; font-size: .9rem; min-width: 40rem; }
+.prose th, .prose td { border: 1px solid var(--border); padding: .5rem .6rem; text-align: left; vertical-align: top; }
+.prose th { background: var(--surface-2); }
+.post-back { margin-top: 3rem; }
+
 /* ---------- honors ---------- */
 .honors { list-style: none; border-top: 1px solid var(--border); }
 .honors li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.25rem; padding: .95rem 0; border-bottom: 1px solid var(--border); }
