@@ -49,8 +49,12 @@ SELF_NAMES = ["Maryam Honari-Jahromi", "Maryam Honari"]
 
 
 def md_bold(html_text):
-    """Turn **text** (already HTML-escaped) into <strong>text</strong>."""
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html_text)
+    """Turn **text** into <strong>text</strong> and [text](https://url) into a link.
+
+    Input is already HTML-escaped, so URLs keep their &amp; escaping inside href.
+    """
+    html_text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html_text)
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', html_text)
 
 
 def esc(value):
@@ -160,14 +164,19 @@ def meta_line(project):
 
 
 def render_nav(profile, page):
-    """page is "home", "projects" or "404"; anchors point back to the home page elsewhere."""
-    home, proj_href, brand_href = {
-        "home": ("", "projects/", "#top"),
-        "projects": ("../", "./", "../"),
-        "404": ("/", "/projects/", "/"),
+    """page is "home", "projects", "blog" or "404"; anchors point back to the home page elsewhere."""
+    home, proj_href, blog_href, brand_href = {
+        "home": ("", "projects/", "blog/", "#top"),
+        "projects": ("../", "./", "../blog/", "../"),
+        "blog": ("../", "../projects/", "./", "../"),
+        "post": ("../../", "../../projects/", "../", "../../"),
+        "404": ("/", "/projects/", "/blog/", "/"),
     }[page]
-    current = ' aria-current="page"' if page == "projects" else ""
-    links = f'<li><a class="nav-cta" href="{proj_href}"{current}>Projects</a></li>'
+    def cur(name):
+        return ' aria-current="page"' if page == name else ""
+    links = f'<li><a class="nav-cta" href="{proj_href}"{cur("projects")}>Projects</a></li>'
+    blog_cur = ' aria-current="page"' if page in ("blog", "post") else ""
+    links += f'<li><a class="nav-cta" href="{blog_href}"{blog_cur}>Blog</a></li>'
     links += "".join(f'<li><a href="{home}#{a}">{esc(t)}</a></li>' for a, t in NAV)
     return f"""<header class="site-nav">
   <nav class="container nav-inner" aria-label="Primary">
@@ -447,13 +456,15 @@ def css_href():
     return f"{ROOT}{CSS_PATH}?v={hashlib.sha1(CSS.encode('utf-8')).hexdigest()[:8]}"
 
 
-def page_shell(data, page, title, desc, canonical, main_html, script="", robots=None):
+def page_shell(data, page, title, desc, canonical, main_html, script="", robots=None, head_extra="", og_override=None):
     profile = data["profile"]
     projects = data.get("projects", [])
     og_image = f"{SITE_URL}/{OG_IMAGE}"
     og_proj = next((x for x in projects if x.get("image") == OG_IMAGE), None)
     og_alt = f'Cover image for {og_proj["title"]}' if og_proj else profile["name"]
-    og_type = "profile" if page == "home" else "website"
+    og_type = {"home": "profile", "post": "article"}.get(page, "website")
+    if og_override:
+        og_image, og_alt = og_override
     script_html = f"<script>\n{script}\n</script>\n" if script else ""
     robots_html = f'\n<meta name="robots" content="{robots}">' if robots else ""
     return f"""<!doctype html>
@@ -479,7 +490,7 @@ def page_shell(data, page, title, desc, canonical, main_html, script="", robots=
 <meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{esc(css_href())}">
-<script>{HEAD_SCRIPT}</script>
+<script>{HEAD_SCRIPT}</script>{head_extra}
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -526,6 +537,120 @@ def render_projects_page(data):
     )
     return page_shell(data, "projects", title, desc, f"{SITE_URL}/projects/",
                       render_projects(projects), BODY_SCRIPT)
+
+
+def render_blog(posts):
+    """Blog index: one card per post, newest first. A post links out ("url") or to a local path."""
+    posts = sorted(posts, key=lambda x: x.get("date", ""), reverse=True)
+    items = []
+    for it in posts:
+        url = it.get("url", "")
+        ext = ' rel="noopener"' if is_external(url) else ""
+        title = esc(it.get("title"))
+        title_html = f'<a href="{href(url)}"{ext}>{title}</a>' if url else title
+        meta = " <span aria-hidden=\"true\">·</span> ".join(
+            esc(x) for x in (it.get("date_label") or it.get("date"), it.get("venue")) if x)
+        summary = f'<p class="post-summary">{md_bold(esc(it["summary"]))}</p>' if it.get("summary") else ""
+        tags = "".join(f"<li>{esc(t)}</li>" for t in it.get("tags", []))
+        tags_html = f'<ul class="tags" role="list">{tags}</ul>' if tags else ""
+        items.append(f'<li class="post"><p class="meta">{meta}</p><h2 class="post-title">{title_html}</h2>{summary}{tags_html}</li>')
+    body = (f'<ul class="posts" role="list">{"".join(items)}</ul>' if items
+            else '<p class="lede">Posts are coming soon.</p>')
+    return f"""<section id="blog" class="section section-first container" aria-labelledby="blog-title">
+  {section_head("blog", "Writing", "Blog", "Notes on visual generation, language modeling, reinforcement learning and research engineering." if items else None, level=1)}
+  {body}
+</section>"""
+
+
+POSTS_DIR = REPO / "_posts"
+MATHJAX = """
+<script>window.MathJax = { tex: { inlineMath: [["$", "$"]], displayMath: [["$$", "$$"]] } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>"""
+
+
+def parse_front_matter(text):
+    """Split '---' YAML-ish front matter (flat key: value / [list] lines) from the body."""
+    meta = {}
+    if text.startswith("---"):
+        head, _, text = text[3:].partition("\n---")
+        text = text.lstrip("\n")
+        for line in head.strip().splitlines():
+            key, _, val = line.partition(":")
+            val = val.strip()
+            if val.startswith("[") and val.endswith("]"):
+                val = [x.strip().strip('"\'') for x in val[1:-1].split(",") if x.strip()]
+            else:
+                val = val.strip('"\'')
+            meta[key.strip()] = val
+    return meta, text
+
+
+def md_to_html(text):
+    """Markdown -> HTML, keeping $...$ / $$...$$ math intact for MathJax."""
+    import markdown  # only needed when there are posts (pip install markdown)
+    stash = []
+    def keep(m):
+        stash.append(html.escape(m.group(0), quote=False))
+        return f"@@MATH{len(stash) - 1}@@"
+    text = re.sub(r"\$\$.+?\$\$", keep, text, flags=re.S)
+    text = re.sub(r"(?<![\\$])\$(?!\s)[^$\n]+?(?<!\s)\$", keep, text)
+    out = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "sane_lists"],
+                            extension_configs={"toc": {"permalink": False}})
+    out = re.sub(r"<p>(@@MATH\d+@@)</p>", r'<div class="math-display">\1</div>', out)
+    out = re.sub(r"<table>", '<div class="table-wrap"><table>', out).replace("</table>", "</table></div>")
+    out = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" rel="noopener"', out)
+    out = re.sub(r"<img ", '<img loading="lazy" decoding="async" ', out)
+    return re.sub(r"@@MATH(\d+)@@", lambda m: stash[int(m.group(1))], out)
+
+
+def load_posts():
+    """Each post is _posts/<slug>/index.md; it is published at blog/<slug>/ (images live there too)."""
+    posts = []
+    for md in sorted(POSTS_DIR.glob("*/index.md")):
+        meta, body = parse_front_matter(md.read_text(encoding="utf-8"))
+        if str(meta.get("draft", "")).lower() == "true":
+            continue
+        slug = md.parent.name
+        first_img = re.search(r"!\[[^\]]*\]\(([^)\s]+)\)", body)
+        posts.append({"slug": slug, "meta": meta, "body": body,
+                      "image": f"blog/{slug}/{first_img.group(1)}" if first_img else None,
+                      "title": meta.get("title", slug), "date": str(meta.get("date", "")),
+                      "url": f"./{slug}/", "summary": meta.get("summary") or meta.get("description", ""),
+                      "tags": meta.get("tags", [])[:6] if isinstance(meta.get("tags"), list) else []})
+    return posts
+
+
+def render_post_page(data, post):
+    global ROOT
+    ROOT = "../../"
+    profile = data["profile"]
+    meta = post["meta"]
+    words = len(re.findall(r"\w+", post["body"]))
+    minutes = max(1, round(words / 230))
+    tags = "".join(f"<li>{esc(t)}</li>" for t in post["tags"])
+    main_html = f"""<article class="section section-first container post-page" aria-labelledby="post-title">
+  <p class="kicker"><a href="../">← All posts</a></p>
+  <h1 id="post-title">{esc(post["title"])}</h1>
+  <p class="meta">{esc(profile["name"])} <span aria-hidden="true">·</span> <time datetime="{esc(post["date"])}">{esc(post["date"])}</time> <span aria-hidden="true">·</span> {minutes} min read</p>
+  {f'<ul class="tags" role="list">{tags}</ul>' if tags else ""}
+  <div class="prose">
+{md_to_html(post["body"])}
+  </div>
+  <p class="post-back"><a class="btn" href="../">← Back to all posts</a></p>
+</article>"""
+    og = (f'{SITE_URL}/{post["image"]}', post["title"]) if post["image"] else None
+    head = MATHJAX if str(meta.get("math", "")).lower() == "true" else ""
+    return page_shell(data, "post", f'{post["title"]} | {profile["name"]}', post["summary"],
+                      f'{SITE_URL}/blog/{post["slug"]}/', main_html, head_extra=head, og_override=og)
+
+
+def render_blog_page(data):
+    global ROOT
+    ROOT = "../"
+    profile = data["profile"]
+    title = f'Blog | {profile["name"]}'
+    desc = f'Blog posts by {profile["name"]}.'
+    return page_shell(data, "blog", title, desc, f"{SITE_URL}/blog/", render_blog(data.get("blog", []) + load_posts()))
 
 
 def render_404(data):
@@ -876,6 +1001,38 @@ ul, ol { margin: 0; padding: 0; }
 .skill-group h3 { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: .5rem; }
 .skills .tags li { background: var(--surface); }
 
+/* ---------- blog ---------- */
+.posts { list-style: none; border-top: 1px solid var(--border); }
+.post { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+.post .meta { color: var(--muted); font-size: .9rem; }
+.post-title { font-size: 1.2rem; margin: .25rem 0 .4rem; }
+.post-title a { color: var(--text); text-decoration: none; }
+.post-title a:hover { color: var(--accent); text-decoration: underline; }
+.post-summary { color: var(--muted); max-width: 70ch; }
+.post .tags { margin-top: .6rem; }
+.post-page { max-width: 46rem; }
+.post-page h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; margin: .4rem 0 .6rem; }
+.post-page > .meta { color: var(--muted); margin-bottom: .6rem; }
+.prose { margin-top: 2rem; line-height: 1.75; }
+.prose > * + * { margin-top: 1.1rem; }
+.prose h2 { font-size: 1.5rem; margin-top: 2.6rem; }
+.prose h3 { font-size: 1.2rem; margin-top: 2rem; }
+.prose h4 { font-size: 1.05rem; margin-top: 1.6rem; }
+.prose ul, .prose ol { padding-left: 1.4rem; }
+.prose li + li { margin-top: .4rem; }
+.prose img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 1rem; }
+.prose p:has(> img) + p > em:only-child { display: block; color: var(--muted); font-size: .9rem; margin-top: -.4rem; }
+.prose blockquote { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1rem; color: var(--muted); }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+.prose code { font-size: .88em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
+.prose pre { overflow-x: auto; background: var(--surface-2); padding: 1rem; border-radius: 8px; }
+.prose .math-display { overflow-x: auto; }
+.prose .table-wrap { overflow-x: auto; }
+.prose table { border-collapse: collapse; font-size: .9rem; min-width: 40rem; }
+.prose th, .prose td { border: 1px solid var(--border); padding: .5rem .6rem; text-align: left; vertical-align: top; }
+.prose th { background: var(--surface-2); }
+.post-back { margin-top: 3rem; }
+
 /* ---------- honors ---------- */
 .honors { list-style: none; border-top: 1px solid var(--border); }
 .honors li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.25rem; padding: .95rem 0; border-bottom: 1px solid var(--border); }
@@ -948,6 +1105,8 @@ def main(argv=None):
     files = {
         "index.html": render_home(data),
         "projects/index.html": render_projects_page(data),
+        "blog/index.html": render_blog_page(data),
+        **{f'blog/{p["slug"]}/index.html': render_post_page(data, p) for p in load_posts()},
         "404.html": render_404(data),
         "publications/index.html": render_redirect("/#publications", "Publications", profile),
         "cv/index.html": render_redirect("/#experience", "Experience", profile),

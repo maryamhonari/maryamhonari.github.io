@@ -12,7 +12,7 @@ mkdir -p "$OUT"
 for f in index.html 404.html robots.txt; do
   [ -f "$f" ] && cp "$f" "$OUT/"
 done
-for d in projects publications cv; do
+for d in projects blog publications cv; do
   [ -d "$d" ] && cp -r "$d" "$OUT/"
 done
 
